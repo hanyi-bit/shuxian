@@ -25,6 +25,7 @@
      ?reset=1           清空"看过/读过"的记录，当作第一次打开
    可以连着用，比如  ?date=2027-01-31&time=10:00&reset=1
    看她生日那天：    ?date=2027-01-24&reset=1
+   看节日小动画：    ?date=2026-12-25（圣诞）  ?date=2027-02-06（春节）  ?date=2027-02-14（情人节）
    ===================================================================== */
 const CONFIG = {
 
@@ -96,6 +97,28 @@ const CONFIG = {
   /* ---------- "69，78" 彩蛋 ---------- */
   secret:     '69，78，做做做',  // 首页连点三下大大的"第 X 天"出现
   secretDays: [69, 78],         // 在一起第 69、78 天，那个数字会自己闪，点一下就出现
+
+  /* ---------- 节日 ---------- */
+  // 到了这些日子，首页会有小动画，布丁说节日的话，开头的问候也跟着变。
+  // dates：'月-日' 每年都算；'年-月-日' 只算那一年（春节、元宵、中秋这些农历节日每年日期不同，要按年加）
+  // effects：'snow' 下雪 / 'hearts' 飘爱心 / 'fireworks' 放烟花 / 'lanterns' 挂灯笼、放孔明灯，可以组合
+  // hat: 'santa' 布丁戴圣诞帽；bow: 'red' 布丁换红领结；tap 是那天点布丁说的话（不写就用平时的）
+  festivals: [
+    { dates: ['12-24'], greet: '平安夜快乐', effects: ['snow'], hat: 'santa',
+      cat: '平安夜快乐喵\n也是你们的纪念日哦', tap: ['我的圣诞帽好看吗喵', '雪花落在胡子上啦', '许个圣诞愿望吧喵'] },
+    { dates: ['12-25'], greet: '圣诞快乐', effects: ['snow'], hat: 'santa',
+      cat: '圣诞快乐喵\n下雪啦 好漂亮', tap: ['我的圣诞帽好看吗喵', '雪花落在胡子上啦', '圣诞快乐喵～'] },
+    { dates: ['12-31'], greet: '跨年快乐', effects: ['fireworks'], cat: '今年最后一天喵\n明年也要在一起哦' },
+    { dates: ['01-01'], greet: '新年快乐', effects: ['fireworks'], cat: '新年快乐喵！\n新的一年也要甜甜的' },
+    { dates: ['2027-02-05', '2028-01-25'], greet: '除夕快乐', effects: ['fireworks', 'lanterns'], bow: 'red',
+      cat: '除夕快乐喵\n年夜饭要吃饱饱哦', tap: ['我的红领结好看吗喵', '恭喜发财 红包拿来喵'] },
+    { dates: ['2027-02-06', '2028-01-26'], greet: '新春快乐', effects: ['fireworks', 'lanterns'], bow: 'red',
+      cat: '过年好喵！\n红包在他那儿哦', tap: ['我的红领结好看吗喵', '恭喜发财 红包拿来喵', '新年好喵～'] },
+    { dates: ['02-14'], greet: '情人节快乐', effects: ['hearts'], cat: '情人节快乐喵\n今天的空气都是甜的' },
+    { dates: ['2027-02-20', '2028-02-09'], greet: '元宵快乐', effects: ['lanterns'], bow: 'red', cat: '元宵快乐喵\n灯笼都亮起来啦' },
+    { dates: ['05-20'], greet: '520 快乐', effects: ['hearts'], cat: '520 快乐喵\n他说我爱你' },
+    { dates: ['2027-09-15'], greet: '中秋快乐', effects: ['lanterns'], cat: '中秋快乐喵\n月饼分我一口嘛' },
+  ],
 
   /* ---------- 小纸条 ---------- */
   notesEmpty: '新纸条在路上～',  // 全部纸条用完之后显示
@@ -209,15 +232,49 @@ const CONFIG = {
   /* ---------- 布丁（小猫）说的话 ---------- */
   cat: {
     sleepHours: [23, 5],        // 布丁睡觉的时间：23 点到早上 5 点
-    greet: {                    // 打开首页时的第一句，每个时间段随机挑一句
-      morning:   ['早安喵 他说今天也喜欢你', '乖乖早呀 记得吃早饭喵'],     // 5–10 点
-      noon:      ['吃饭了吗喵', '他让我盯着你好好吃饭'],                 // 11–13 点
-      afternoon: ['喝水了吗喵 他让我盯着你', '下午也在想你喵'],          // 14–17 点
-      evening:   ['今天辛苦啦 摸摸头', '晚上好喵 他又在想你了'],         // 18–22 点
+    // 打开首页时布丁说的第一句：按时间段挑，最近说过的不会马上再说
+    greet: {
+      dawn:      ['起这么早呀喵', '天还没亮透 再眯一会儿嘛', '早起的乖乖有布丁吃喵', '这么早就想他啦喵'],   // 5–7 点
+      morning: [                                                                                  // 7–11 点
+        '早安喵 他说今天也喜欢你', '乖乖早呀 记得吃早饭喵', '早上好喵 今天也要开开心心',
+        '早饭吃了吗 不许空着肚子喵', '他一醒来就在想你喵', '伸个懒腰 新的一天开始啦',
+        '今天也是被他喜欢的一天喵', '出门带好钥匙和手机喵', '早呀 今天的你也闪闪发光', '起床啦 布丁等你好久了',
+      ],
+      noon: [                                                                                     // 11–14 点
+        '吃饭了吗喵', '他让我盯着你好好吃饭', '午饭吃什么呀 分我一口嘛', '吃饱了才有力气想他喵',
+        '别光喝奶茶 要吃饭喵', '吃完饭眯一会儿吧喵', '多吃点 吃胖胖的喵', '中午好喵 今天胃口好吗',
+      ],
+      afternoon: [                                                                                // 14–18 点
+        '喝水了吗喵 他让我盯着你', '下午也在想你喵', '下午好喵 困了就伸个懒腰', '来杯奶茶吗 布丁请客喵',
+        '累了就歇会儿 我陪你喵', '他刚刚又念叨你了喵', '偷偷告诉你 他今天想你好多次',
+        '再坚持一下 马上就能休息啦', '下午的太阳暖暖的 像他',
+      ],
+      evening: [                                                                                  // 18–23 点
+        '今天辛苦啦 摸摸头', '晚上好喵 他又在想你了', '晚饭吃了吗喵', '今天开心吗 跟他说说嘛',
+        '洗个热水澡 早点休息喵', '晚上的乖乖也好看喵', '给他打个电话吧 他在等喵', '今天过得好吗 布丁陪你',
+        '他说晚安要第一个跟你说', '今天也被你可爱到了喵',
+      ],
     },
-    tap: [                      // 点布丁时轮流说
-      '喵～', '他又在想你了喵', '再摸一下嘛', '乖乖今天也好看',
-      '要抱抱喵', '全世界他最喜欢你喵', '摸摸头 不许难过', '喵呜 想他了就打电话',
+    // 每天第一次打开，大概一半的机会说星期几的话（0 是周日）
+    weekday: {
+      1: ['周一啦 他给你加油喵', '周一辛苦啦 撑住喵'],
+      2: ['周二也要开开心心喵'],
+      3: ['周三啦 一周过一半了喵'],
+      4: ['周四啦 周末快到了喵'],
+      5: ['周五啦！他说周末想见你', '周五快乐 熬过今天就放假喵'],
+      6: ['周末啦 睡到自然醒了吗喵', '周六快乐 今天去哪玩呀'],
+      0: ['周日啦 好好休息喵', '周日早点睡 明天又是新的一周'],
+    },
+    // 什么时间都可能说的话，和上面的混在一起挑。{day} 会换成在一起的第几天
+    daily: [
+      '今天是在一起的第 {day} 天喵', '布丁今天也很想你喵', '他说你笑起来最好看', '你是他最重要的人喵',
+      '紫色和你最配了喵', '路过花店 他又想买冰美人给你', '想他了就戳戳我喵', '今天也要被好好爱着喵',
+    ],
+    tap: [                      // 点布丁时说，最近说过的不会马上再说
+      '喵～', '他又在想你了喵', '再摸一下嘛', '乖乖今天也好看', '要抱抱喵', '全世界他最喜欢你喵',
+      '摸摸头 不许难过', '喵呜 想他了就打电话', '喵呜～', '再摸摸头嘛', '你身上香香的喵', '他说想抱抱你',
+      '布丁最喜欢乖乖了', '不许欺负布丁喵', '蹭蹭～', '想吃布丁了喵', '给你比个心喵', '他说你是他的宝贝',
+      '他在等你的消息喵', '布丁陪着你哦', '今天也超级可爱喵', '再点我就要撒娇啦',
     ],
     pet:         '咕噜咕噜 好舒服',                      // 用手指来回摸布丁
     pudding:     '戳这么多下\n请你吃布丁 不许再戳啦',      // 连点 10 下
@@ -499,6 +556,11 @@ svg{display:block}
 .cat.is-birthday .c-hat{display:inline}
 .cat.is-birthday .c-flower{display:none}
 .cat-wrap.has-hat .bubble{margin-bottom:13px}
+.cat .c-santa{display:none}
+.cat.is-santa .c-santa{display:inline}
+.cat.is-santa .c-flower{display:none}
+.cat.is-redbow .c-bow path{fill:#ef7b86}
+.cat.is-redbow .c-bow circle{fill:#d9505f}
 .cat.is-jump .c-all{animation:catJump .62s ease both}
 @keyframes catJump{0%{transform:translateY(0) scale(1,1)}18%{transform:translateY(3px) scale(1.1,.86)}45%{transform:translateY(-22px) scale(.94,1.08)}68%{transform:translateY(0) scale(1.08,.92)}84%{transform:translateY(0) scale(.98,1.03)}100%{transform:translateY(0) scale(1,1)}}
 .cat.is-wag .c-tail{animation-duration:.45s}
@@ -691,6 +753,29 @@ svg{display:block}
 .rotate svg{width:36px;height:36px;fill:var(--pink-l);margin-bottom:10px;animation:heartbeat 1.3s ease-in-out infinite}
 @media (orientation:landscape) and (max-height:480px){.rotate{display:flex}}
 
+/* ============ 节日小动画 ============ */
+.fest{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;pointer-events:none}
+.fest > *{position:absolute;display:block}
+#app.in-intro .fest{display:none}
+.flake{top:-14px;border-radius:50%;background:radial-gradient(circle,#fff 0 40%,rgba(255,255,255,.55) 60%,rgba(255,255,255,0) 72%);opacity:var(--o,.8);animation:flakeFall var(--t,10s) linear var(--d,0s) infinite}
+@keyframes flakeFall{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--dx,20px),calc(var(--vh)*104 + 20px),0)}}
+.fheart{bottom:-30px;animation:heartRise var(--t,12s) linear var(--d,0s) infinite}
+.fheart svg{display:block;width:100%;height:100%;animation:heartSway 2.8s ease-in-out infinite alternate}
+@keyframes heartRise{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--dx,0px),calc(var(--vh)*-108 - 40px),0)}}
+@keyframes heartSway{from{transform:translateX(-9px) rotate(-12deg)}to{transform:translateX(9px) rotate(12deg)}}
+.lantern{top:0;width:36px;transform-origin:50% 0;animation:lanternSwing 3.6s ease-in-out infinite alternate}
+.lantern i{display:block;width:2px;height:calc(var(--sat) + 64px);margin:0 auto;background:linear-gradient(rgba(255,224,143,0),rgba(255,224,143,.85))}
+.lantern svg{display:block;width:36px;height:54px;margin-top:-1px;filter:drop-shadow(0 0 9px rgba(255,110,90,.5))}
+.lantern.l1{left:4%}
+.lantern.l2{right:4%;animation-delay:-1.8s}
+@keyframes lanternSwing{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.kong{bottom:-50px;width:var(--w,20px);height:calc(var(--w,20px)*1.3);border-radius:45% 45% 30% 30%/55% 55% 25% 25%;background:linear-gradient(180deg,#ffe6a8,#ffad66);box-shadow:0 0 14px 4px rgba(255,186,104,.5);opacity:.92;animation:kongRise var(--t,22s) linear var(--d,0s) infinite}
+@keyframes kongRise{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(var(--dx,10px),calc(var(--vh)*-55),0)}100%{transform:translate3d(0,calc(var(--vh)*-112 - 60px),0)}}
+.fw-rocket{width:3px;height:12px;margin:-6px 0 0 -1.5px;border-radius:2px;background:linear-gradient(rgba(255,255,255,.95),rgba(255,224,143,0))}
+.fw-spark{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--c,#fff);box-shadow:0 0 10px 3px var(--c,#fff)}
+.fw-flash{width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9) 0,var(--c,#fff) 18%,rgba(255,255,255,0) 62%)}
+@media (max-width:360px){.lantern,.lantern svg{width:28px}.lantern svg{height:42px}.lantern.l1{left:1.5%}.lantern.l2{right:1.5%}}
+
 /* 屏幕比较矮的手机：收紧一点 */
 @media (max-height:620px){
   .hero{margin-top:calc(var(--vh)*.8)}
@@ -788,6 +873,9 @@ svg{display:block}
     <div class="sky-cloud sc2"></div>
     <div class="sky-cloud sc3"></div>
   </div>
+
+  <!-- 节日的小动画（雪花、爱心、灯笼、烟花），平时是空的 -->
+  <div class="fest" id="fest" aria-hidden="true"></div>
 
   <!-- ============ 1. 纪念日开场 ============ -->
   <section class="screen" id="intro" aria-label="纪念日开场">
@@ -1198,7 +1286,15 @@ function lastLetterSerial(n) {
   return START;
 }
 
-window.__gift = { D: D, dayCount: dayCount, milestoneOn: milestoneOn, nextMilestone: nextMilestone, lastMilestoneSerial: lastMilestoneSerial, birthdayOn: birthdayOn, lastLetterSerial: lastLetterSerial, START: START, NOTES_START: NOTES_START };
+/* 节日：CONFIG.festivals 里写的日子（按年写的优先于每年都算的） */
+function festivalOn(n) {
+  var list = C.festivals || [], o = D.ymd(n), full = D.str(n), md = pad(o.m) + '-' + pad(o.d), i;
+  for (i = 0; i < list.length; i++) { if ((list[i].dates || []).indexOf(full) >= 0) return list[i]; }
+  for (i = 0; i < list.length; i++) { if ((list[i].dates || []).indexOf(md) >= 0) return list[i]; }
+  return null;
+}
+
+window.__gift = { D: D, dayCount: dayCount, milestoneOn: milestoneOn, nextMilestone: nextMilestone, lastMilestoneSerial: lastMilestoneSerial, birthdayOn: birthdayOn, festivalOn: festivalOn, lastLetterSerial: lastLetterSerial, START: START, NOTES_START: NOTES_START };
 
 /* ================= 声音（全部用 Web Audio 现场合成） ================= */
 var Sound = (function () {
@@ -1478,6 +1574,8 @@ var current = null;
 function show(name) {
   ['intro', 'home', 'notes'].forEach(function (n) { $('#' + n).classList.toggle('is-active', n === name); });
   current = name;
+  app.classList.toggle('in-intro', name === 'intro');
+  if (Fest) Fest.sync();
   syncThemeColor();
 }
 function syncThemeColor() {
@@ -1557,6 +1655,12 @@ function catSVG(id) {
           '<path d="' + hat + '" fill="none" stroke="' + L + '" stroke-width="3" stroke-linejoin="round"/>' +
           '<circle cx="0" cy="-37.5" r="6" fill="#f4a3bd" stroke="' + L + '" stroke-width="2.6"/>' +
         '</g>' +
+        '<g class="c-santa" transform="translate(108 47) rotate(-8)">' +
+          '<path d="M-27 1C-26-24-9-40 12-39C29-38 38-28 40-14C34-17 29-16 26-10L24 1Z" fill="#e8707f" stroke="' + L + '" stroke-width="3" stroke-linejoin="round"/>' +
+          '<path d="M-8-29C0-35 9-36 17-33" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>' +
+          '<rect x="-30" y="-5" width="58" height="12" rx="6" fill="#fffaf0" stroke="' + L + '" stroke-width="3"/>' +
+          '<circle cx="41" cy="-13" r="7" fill="#fffaf0" stroke="' + L + '" stroke-width="2.6"/>' +
+        '</g>' +
         '<path d="M54 103l-15-4M54 110l-16 2M166 103l15-4M166 110l16 2" fill="none" stroke="' + L + '" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>' +
         '<ellipse cx="68" cy="115" rx="9.5" ry="5.6" fill="#f4a3bd" opacity=".55"/><ellipse cx="152" cy="115" rx="9.5" ry="5.6" fill="#f4a3bd" opacity=".55"/>' +
         '<g class="c-eyes-open">' +
@@ -1589,6 +1693,30 @@ function say(text, pop) {
   if (pop === false) return;
   bubble.classList.remove('is-pop'); reflow(bubble); bubble.classList.add('is-pop');
 }
+/* 布丁说的话：挑一句最近没说过的，整轮说完才会重复 */
+function pickFresh(key, list) {
+  if (!list || !list.length) return '';
+  var rk = 'said:' + key, recent = Store.get(rk, []);
+  if (!Array.isArray(recent)) recent = [];
+  var cand = list.filter(function (x) { return recent.indexOf(x) < 0; });
+  if (!cand.length) { cand = list.slice(); recent = []; }
+  var line = pick(cand);
+  recent.push(line);
+  Store.set(rk, list.length > 1 ? recent.slice(-(list.length - 1)) : []);
+  return line;
+}
+function fillLine(t) { return String(t || '').replace(/\{day\}/g, dayCount(today())); }   // {day} 换成在一起第几天
+function greetLine(h) {
+  var g = C.cat.greet || {}, n = today(), wd = D.ymd(n).w, key = D.str(n);
+  var wk = (C.cat.weekday || {})[wd] || [];
+  var first = Store.get('greetDay', '') !== key;                 // 今天第一次打开
+  Store.set('greetDay', key);
+  if (first && wk.length && Math.random() < 0.6) return fillLine(pickFresh('wd' + wd, wk));
+  var slot = h < 7 ? (g.dawn || g.morning) : h < 11 ? g.morning : h < 14 ? g.noon : h < 18 ? g.afternoon : g.evening;
+  return fillLine(pickFresh('greet', (slot || []).concat(C.cat.daily || []))) || '喵～';
+}
+window.__gift.pickFresh = pickFresh;
+
 function catHappy(ms) {
   cat.classList.add('is-happy');
   clearTimeout(catState.happyTimer);
@@ -1633,8 +1761,10 @@ function tapCat() {
     setTimeout(function () { Sound.play('boing'); burst(pud, { n: 6, kinds: ['spark'], colors: ['#ffe08f', '#ffffff', '#f4a3bd'], spread: 60, size: 14 }); }, 420);
     return;
   }
-  var tl = (home.birthday && C.cat.birthdayTap && C.cat.birthdayTap.length) ? C.cat.birthdayTap : (C.cat.tap || ['喵～']);
-  say(tl[catState.tapLine++ % tl.length]);
+  var tk = 'tap', tl = C.cat.tap || ['喵～'];
+  if (home.birthday && C.cat.birthdayTap && C.cat.birthdayTap.length) { tk = 'tap-bday'; tl = C.cat.birthdayTap; }
+  else if (home.fest && home.fest.tap && home.fest.tap.length) { tk = 'tap-fest'; tl = home.fest.tap; }
+  say(fillLine(pickFresh(tk, tl)));
 }
 function petCat() {                                   // 来回摸它：咕噜咕噜
   clearTimeout(home.bubbleTimer);
@@ -1684,8 +1814,8 @@ function renderHome() {
   applyTod(h);
 
   var a, b, num;
-  var bd = birthdayOn(n); home.birthday = bd;
-  if (dc >= 1) { $('#heroPre').textContent = (bd ? '生日快乐' : greetWord(h)) + C.herName + '，我们在一起'; a = '第'; num = dc; b = '天'; }
+  var bd = birthdayOn(n), fe = festivalOn(n); home.birthday = bd; home.fest = fe;
+  if (dc >= 1) { $('#heroPre').textContent = (bd ? '生日快乐' : fe && fe.greet ? fe.greet : greetWord(h)) + C.herName + '，我们在一起'; a = '第'; num = dc; b = '天'; }
   else { $('#heroPre').textContent = greetWord(h) + C.herName + '，再等'; a = ''; num = START - n; b = '天就在一起啦'; }
   $('#heroA').textContent = a; $('#heroB').textContent = b;
   heroDigits.textContent = num; home.num = num;
@@ -1702,7 +1832,9 @@ function renderHome() {
   cat.classList.toggle('is-festive', !!milestoneOn(n));
   cat.classList.toggle('is-birthday', bd);                     // 生日：布丁戴派对帽
   var eggCatEl = $('#eggcat'); if (eggCatEl) eggCatEl.classList.toggle('is-birthday', bd);
-  $('#catWrap').classList.toggle('has-hat', bd);
+  var santa = !bd && !!fe && fe.hat === 'santa', red = !!fe && fe.bow === 'red';   // 节日：圣诞帽、红领结
+  [cat, eggCatEl].forEach(function (c) { if (c) { c.classList.toggle('is-santa', santa); c.classList.toggle('is-redbow', red); } });
+  $('#catWrap').classList.toggle('has-hat', bd || santa);
 }
 
 function renderCount(n) {
@@ -1758,7 +1890,7 @@ function renderPocket() {
 function fitHome() {
   var yard = $('#yard'), pocket = $('#btnNotes');
   if (!yard.clientHeight) return;
-  var avail = pocket.offsetTop - 26 - 6 - (home.birthday ? 10 : 0);   // 布丁脚下到院子顶端的距离（戴帽子时气泡再往上挪一点）
+  var avail = pocket.offsetTop - 26 - 6 - ($('#catWrap').classList.contains('has-hat') ? 10 : 0);   // 布丁脚下到院子顶端的距离（戴帽子时气泡再往上挪一点）
   var size = clamp((avail - 62) / 0.964, 96, 232);
   size = Math.min(size, app.clientWidth * 0.57);
   app.style.setProperty('--cat-size', Math.round(size) + 'px');
@@ -1785,11 +1917,10 @@ function enterHome(fresh) {
   clearTimeout(home.bubbleTimer);
   if (catState.sleeping) say(C.cat.sleep, false);
   else if (home.birthday) say(C.cat.birthday || C.cat.anniversary, false);
+  else if (home.fest && home.fest.cat) say(home.fest.cat, false);
   else if (ms) say(C.cat.anniversary, false);
   else {
-    var g = C.cat.greet || {};
-    var list = h < 11 ? g.morning : h < 14 ? g.noon : h < 18 ? g.afternoon : g.evening;
-    say(pick(list && list.length ? list : ['喵～']), false);
+    say(greetLine(h), false);
     if (st.hasToday && !isRead(st.idx)) home.bubbleTimer = setTimeout(function () { if (current === 'home' && !catState.sleeping) say(C.cat.newNote); }, 4200);
   }
   if (fresh) {
@@ -1813,7 +1944,7 @@ function tick() {
     home.hour = now.getHours();
     applyTod(home.hour);
     var sl = isSleepHour(home.hour);
-    if (sl !== catState.sleeping) { setCatSleep(sl); if (current === 'home') say(sl ? C.cat.sleep : (home.birthday && C.cat.birthday) || pick((C.cat.greet || {}).morning || ['喵～'])); }
+    if (sl !== catState.sleeping) { setCatSleep(sl); if (current === 'home') say(sl ? C.cat.sleep : (home.birthday && C.cat.birthday) || (home.fest && home.fest.cat) || greetLine(home.hour)); }
   }
   if (home.ticker) updateTicker(now);
 }
@@ -2253,6 +2384,105 @@ function setupPWA() {
   } catch (e) {}
 }
 
+/* ================= 节日的小动画 ================= */
+var Fest = (function () {
+  var box = $('#fest'), cur = null, timer = 0, reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  function r(a, b) { return a + Math.random() * (b - a); }
+  function many(n, make) { var html = ''; for (var i = 0; i < n; i++) html += make(); box.insertAdjacentHTML('beforeend', html); }
+  var LANTERN = '<svg viewBox="0 0 36 54" aria-hidden="true">' +
+    '<rect x="11" y="0" width="14" height="5" rx="1.5" fill="#f6c453"/>' +
+    '<ellipse cx="18" cy="22" rx="17" ry="16" fill="#e6474f"/>' +
+    '<ellipse cx="18" cy="22" rx="9" ry="16" fill="none" stroke="#b8303a" stroke-width="1.4"/>' +
+    '<path d="M18 6v32" stroke="#b8303a" stroke-width="1.4"/>' +
+    '<ellipse cx="11.5" cy="16" rx="3.5" ry="6" fill="#ff9a9a" opacity=".55"/>' +
+    '<rect x="11" y="37" width="14" height="4" rx="1.5" fill="#f6c453"/>' +
+    '<path d="M18 41v12M15 41v9M21 41v9" stroke="#f6c453" stroke-width="1.6" stroke-linecap="round"/>' +
+    '</svg>';
+  var make = {
+    snow: function () {
+      many(40, function () {
+        var z = r(3.5, 8.5).toFixed(1);
+        return '<i class="flake" style="left:' + r(-4, 100).toFixed(1) + '%;width:' + z + 'px;height:' + z + 'px;--o:' + r(.45, .95).toFixed(2) +
+          ';--dx:' + Math.round(r(-30, 50)) + 'px;--t:' + r(8, 16).toFixed(1) + 's;--d:-' + r(0, 16).toFixed(1) + 's"></i>';
+      });
+    },
+    hearts: function () {
+      many(14, function () {
+        var z = Math.round(r(12, 24));
+        return '<span class="fheart" style="left:' + r(2, 94).toFixed(1) + '%;width:' + z + 'px;height:' + z + 'px;--dx:' + Math.round(r(-40, 40)) +
+          'px;--t:' + r(10, 18).toFixed(1) + 's;--d:-' + r(0, 18).toFixed(1) + 's;opacity:' + r(.55, .9).toFixed(2) +
+          '"><svg viewBox="0 0 24 24" fill="' + pick(['#f4a3bd', '#fbd7e2', '#ffffff', '#e6ddfb']) + '"><use href="#i-heart"/></svg></span>';
+      });
+    },
+    lanterns: function () {
+      box.insertAdjacentHTML('beforeend', '<span class="lantern l1"><i></i>' + LANTERN + '</span><span class="lantern l2"><i></i>' + LANTERN + '</span>');
+      many(6, function () {
+        return '<span class="kong" style="left:' + r(4, 92).toFixed(1) + '%;--w:' + Math.round(r(14, 24)) + 'px;--dx:' + Math.round(r(-30, 30)) +
+          'px;--t:' + r(18, 30).toFixed(1) + 's;--d:-' + r(0, 30).toFixed(1) + 's"></span>';
+      });
+    }
+  };
+  function palette() { return cur && cur.bow === 'red' ? ['#ffd36b', '#ff7a7a', '#ffb36b', '#ffe9b0'] : ['#ffe08f', '#f4a3bd', '#cfc2f5', '#9ee6d6', '#ffffff']; }
+  function boom(x, y, c) {
+    var fl = document.createElement('i');
+    fl.className = 'fw-flash'; fl.style.left = x + 'px'; fl.style.top = y + 'px'; fl.style.setProperty('--c', c);
+    box.appendChild(fl);
+    var fa = fl.animate([{ transform: 'scale(.2)', opacity: 0.9 }, { transform: 'scale(1.3)', opacity: 0 }], { duration: 520, easing: 'ease-out', fill: 'forwards' });
+    fa.onfinish = fa.oncancel = function () { fl.remove(); };
+    var n = 26, R = r(80, 120);
+    for (var i = 0; i < n; i++) {
+      var s = document.createElement('i');
+      s.className = 'fw-spark'; s.style.left = x + 'px'; s.style.top = y + 'px';
+      s.style.setProperty('--c', i % 4 === 0 ? '#ffffff' : c);
+      box.appendChild(s);
+      var ang = i / n * Math.PI * 2 + r(-0.12, 0.12), d = R * r(0.75, 1.05), dx = Math.cos(ang) * d, dy = Math.sin(ang) * d;
+      var a = s.animate([
+        { transform: 'translate(0px,0px) scale(1)', opacity: 1 },
+        { transform: 'translate(' + (dx * 0.82).toFixed(1) + 'px,' + (dy * 0.82).toFixed(1) + 'px) scale(1)', opacity: 1, offset: 0.62 },
+        { transform: 'translate(' + dx.toFixed(1) + 'px,' + (dy + 26).toFixed(1) + 'px) scale(.4)', opacity: 0 }
+      ], { duration: r(1400, 1800), easing: 'cubic-bezier(.15,.7,.35,1)', fill: 'forwards' });
+      a.onfinish = a.oncancel = (function (e) { return function () { e.remove(); }; })(s);
+    }
+  }
+  function launch() {
+    var w = box.clientWidth, h = box.clientHeight;
+    if (!w || !h) return;
+    var x = (Math.random() < 0.5 ? r(0.12, 0.34) : r(0.66, 0.88)) * w, y = r(0.08, 0.34) * h, c = pick(palette()), rise = h * r(0.16, 0.26);   // 炸在大数字两边
+    var k = document.createElement('i');
+    k.className = 'fw-rocket'; k.style.left = x + 'px'; k.style.top = y + 'px';
+    box.appendChild(k);
+    var a = k.animate([
+      { transform: 'translateY(' + rise.toFixed(0) + 'px)', opacity: 0 },
+      { transform: 'translateY(' + (rise * 0.35).toFixed(0) + 'px)', opacity: 1, offset: 0.45 },
+      { transform: 'translateY(0px)', opacity: 0.9 }
+    ], { duration: 700, easing: 'cubic-bezier(.3,.7,.4,1)' });
+    a.onfinish = function () { k.remove(); boom(x, y, c); };
+    a.oncancel = function () { k.remove(); };
+  }
+  function running() {
+    return !!cur && !reduce && !!box.animate && (cur.effects || []).indexOf('fireworks') >= 0 &&
+      !!current && current !== 'intro' && !document.hidden;
+  }
+  function loop() {
+    clearTimeout(timer);
+    if (!running()) return;
+    launch();
+    timer = setTimeout(loop, r(1300, 2600));
+  }
+  function sync() { clearTimeout(timer); if (running()) timer = setTimeout(loop, 450); }   // 只在看得见的时候放烟花
+  document.addEventListener('visibilitychange', sync);
+  return {
+    set: function (f) {
+      cur = f || null;
+      box.innerHTML = '';
+      if (cur) (cur.effects || []).forEach(function (k) { if (make[k]) make[k](); });
+      sync();
+    },
+    sync: sync
+  };
+})();
+
 /* ================= 启动 ================= */
 function boot() {
   setVh();
@@ -2263,6 +2493,7 @@ function boot() {
   if (Clock.simLabel) { var sim = $('#sim'); sim.hidden = false; sim.textContent = '测试 ' + Clock.simLabel; }
 
   renderHome();
+  Fest.set(home.fest);
   var n = today(), seen = Store.get('introSeen', {}) || {};
   var first = !Store.get('visited', false);
   var replay = Q.has('replay') && Q.get('replay') !== '0';
