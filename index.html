@@ -26,6 +26,9 @@
    可以连着用，比如  ?date=2027-01-31&time=10:00&reset=1
    看她生日那天：    ?date=2027-01-24&reset=1
    看节日小动画：    ?date=2026-12-25（圣诞）  ?date=2027-02-06（春节）  ?date=2027-02-14（情人节）
+   看天气提醒：      ?wx=rain 下雨，还可以换成 storm 打雷 / snow 下雪 / wind 大风 / cold 很冷 / hot 很热 /
+                    fog 起雾 / nice 好天气 / later 待会儿下雨 / tomorrow 明天下雨 / off 查不到天气
+                    比如 ?wx=tomorrow&time=20:00 看晚上提醒明天下雨（这些都是假天气，不会去网上查）
    ===================================================================== */
 const CONFIG = {
 
@@ -119,6 +122,50 @@ const CONFIG = {
     { dates: ['05-20'], greet: '520 快乐', effects: ['hearts'], cat: '520 快乐喵\n他说我爱你' },
     { dates: ['2027-09-15'], greet: '中秋快乐', effects: ['lanterns'], cat: '中秋快乐喵\n月饼分我一口嘛' },
   ],
+
+  /* ---------- 天气关心 ---------- */
+  // 布丁会看她那边的天气：下雨提醒带伞、冷了提醒加衣服、刮 tramuntana 提醒围巾裹紧。
+  // 首页右上角显示她那边现在几度；点一下，布丁说现在的天气 → 跟你那边比一比 → 明天怎么样。
+  // 下雨下雪时首页天上也跟着下；冷的时候布丁会围上围巾。
+  // 天气来自免费的 Open-Meteo（不用注册，也不会问她要位置权限），一小时最多查一次；没网就安安静静不显示。
+  // 不想要这个功能，把 on 改成 false。经纬度在地图上长按那个地方就能看到。
+  weather: {
+    on:  true,
+    her: { name: 'Figueres', lat: 42.267, lon: 2.961 },   // 她在的城市
+    me:  { name: 'Girona',   lat: 41.979, lon: 2.821 },   // 你在的城市（点温度时布丁会比一比；不想比就删掉这一行）
+    // 布丁提醒她的话。{t} 是现在几度；{hi} {lo} 是今天最高、最低（"明天"那几条就是明天的）
+    // 下雨、下雪、大风、很冷、很热、起雾这种要紧的，每天第一次碰上时一进首页就说；其他的打完招呼再说。每种一天只说一次。
+    lines: {
+      storm:      ['外面在打雷喵\n今天尽量待在屋里', '打雷啦 别怕\n布丁陪着你喵'],
+      rain:       ['外面在下雨喵\n他让我提醒你带伞', '下雨啦\n别淋湿了 会感冒的喵', '雨天就窝着吧\n给他发条消息喵'],
+      rainLater:  ['待会儿可能下雨喵\n包里放把伞吧', '一会儿要下雨了\n他说伞要带上喵'],
+      snow:       ['下雪啦喵！\n手套围巾都戴上', '外面在下雪喵\n穿得厚厚的再出门'],
+      snowLater:  ['待会儿可能下雪喵\n穿得厚厚的再出门'],
+      wind:       ['今天风好大喵\n他让你把围巾裹紧', '风呼呼的喵\n帽子要抓紧'],
+      tramuntana: ['tramuntana 来啦喵\n出门小心别被吹跑', '今天刮 tramuntana\n围巾裹紧一点喵'],
+      cold:       ['今天好冷喵\n他说要穿暖和一点', '外面只有 {t}° 喵\n多穿一件 手别冻着', '冷冷的\n他想把你的手揣兜里喵', '好冷好冷\n围巾手套都戴上喵'],
+      chilly:     ['今天有点凉喵\n出门加件外套', '凉凉的\n记得喝点热的喵', '外面 {t}° 喵\n穿暖和一点再出门', '天凉了喵\n要温度 不要风度', '冷不冷呀\n他的外套随时借你喵'],
+      hot:        ['今天好热喵\n多喝水 别中暑', '{t}° 啦喵\n防晒要涂哦'],
+      sunny:      ['太阳好大喵\n记得涂防晒'],
+      fog:        ['外面雾蒙蒙的喵\n路上慢慢走'],
+      nice:       ['今天天气超好喵\n适合出去走走', '阳光正好\n去晒晒太阳吧喵'],
+      // 晚上 6 点以后，说明天的
+      tomorrowRain:  ['明天会下雨喵\n伞先放门口吧'],
+      tomorrowStorm: ['明天有雷雨喵\n出门前看看天'],
+      tomorrowSnow:  ['明天可能下雪喵\n厚衣服先找出来'],
+      tomorrowWind:  ['明天风很大喵\n围巾记得带上'],
+      tomorrowFrost: ['明天早上很冷喵\n出门多穿一件'],
+      tomorrowDrop:  ['明天降温喵\n衣服挑厚一点的'],
+      tomorrowNice:  ['明天天气很好喵\n早点睡 明天出去玩'],
+      // 点温度时，跟你那边比一比
+      bothRain: '你们那边都在下雨喵',
+      herRain:  '他那边没下雨 你别淋着喵',
+      hisRain:  '他那边在下雨 你那边没有喵',
+      colder:   '你那边冷一点 多穿点喵',
+      warmer:   '你那边暖和一点喵',
+      same:     '差不多呢 连天气都合拍喵',
+    },
+  },
 
   /* ---------- 小纸条 ---------- */
   notesEmpty: '新纸条在路上～',  // 全部纸条用完之后显示
@@ -485,7 +532,13 @@ svg{display:block}
 /* ============ 2. 首页 ============ */
 #home{display:flex;flex-direction:column;padding:calc(var(--sat) + 10px) calc(var(--sar) + 18px) 0 calc(var(--sal) + 18px);overflow:hidden}
 .home-top{flex:none;display:flex;align-items:center;height:42px;padding-right:52px}
-.today{flex:1;color:#fff;font-size:14px;font-weight:600;letter-spacing:.08em;opacity:.94;text-shadow:0 1px 6px rgba(49,34,110,.35)}
+.today{flex:1;min-width:0;white-space:nowrap;color:#fff;font-size:14px;font-weight:600;letter-spacing:.08em;opacity:.94;text-shadow:0 1px 6px rgba(49,34,110,.35)}
+.wx{flex:none;display:flex;align-items:center;height:32px;margin-right:8px;padding:0 11px 0 8px;border-radius:16px;color:#fff;font-size:14px;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap;background:rgba(67,50,127,.26);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .25s var(--spring)}
+.wx:active{transform:scale(.88)}
+.wx-ic{flex:none;width:19px;height:19px;margin-right:4px;fill:currentColor}
+.wx.is-new{animation:wxIn .6s var(--spring) both}
+@keyframes wxIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+@media (max-width:350px){.today{letter-spacing:.03em}.wx{margin-right:6px;padding:0 9px 0 7px;font-size:13px}.wx-ic{width:17px;height:17px;margin-right:3px}}
 .hero{flex:none;text-align:center;margin-top:calc(var(--vh)*3.2);color:#fff}
 .hero-pre{font-size:clamp(14px,calc(var(--vh)*2.05),17px);font-weight:600;letter-spacing:.1em;text-shadow:0 1px 8px rgba(49,34,110,.4)}
 .hero-num{position:relative;display:inline-flex;align-items:baseline;justify-content:center;margin-top:calc(var(--vh)*.4);padding:0 12px calc(var(--num-size)*.16);color:var(--milk);font-weight:800;line-height:1.08;cursor:pointer;transform-origin:50% 86%}
@@ -519,7 +572,7 @@ svg{display:block}
 .yard-sprig{position:absolute;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite}
 .ys-l{left:14px;bottom:calc(var(--hill-h) - 50px);width:54px;height:102px;--r:-9deg}
 .ys-r{right:12px;bottom:calc(var(--hill-h) - 54px);width:44px;height:83px;--r:10deg;animation-delay:-2.4s}
-@keyframes sway{0%,100%{transform:rotate(var(--r))}50%{transform:rotate(calc(var(--r) + 3deg))}}
+@keyframes sway{0%,100%{transform:rotate(var(--r))}50%{transform:rotate(calc(var(--r) + var(--sw,3deg)))}}
 
 .cat-wrap{position:absolute;left:50%;bottom:calc(var(--hill-h) - 20px);width:var(--cat-size);margin-left:calc(var(--cat-size)/-2);display:flex;flex-direction:column;align-items:center;z-index:2}
 .bubble{position:relative;flex:none;width:max-content;max-width:min(76vw,290px);margin-bottom:3px;padding:9px 16px;border-radius:20px;background:var(--milk);color:var(--ink);font-size:14.5px;font-weight:600;line-height:1.45;text-align:center;white-space:pre-line;box-shadow:0 8px 18px rgba(49,34,110,.2);transform-origin:50% 100%}
@@ -561,6 +614,9 @@ svg{display:block}
 .cat.is-santa .c-flower{display:none}
 .cat.is-redbow .c-bow path{fill:#ef7b86}
 .cat.is-redbow .c-bow circle{fill:#d9505f}
+.cat .c-scarf{display:none}
+.cat.is-scarf .c-scarf{display:inline}
+.cat.is-scarf .c-bow{display:none}
 .cat.is-jump .c-all{animation:catJump .62s ease both}
 @keyframes catJump{0%{transform:translateY(0) scale(1,1)}18%{transform:translateY(3px) scale(1.1,.86)}45%{transform:translateY(-22px) scale(.94,1.08)}68%{transform:translateY(0) scale(1.08,.92)}84%{transform:translateY(0) scale(.98,1.03)}100%{transform:translateY(0) scale(1,1)}}
 .cat.is-wag .c-tail{animation-duration:.45s}
@@ -776,6 +832,24 @@ svg{display:block}
 .fw-flash{width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9) 0,var(--c,#fff) 18%,rgba(255,255,255,0) 62%)}
 @media (max-width:360px){.lantern,.lantern svg{width:28px}.lantern svg{height:42px}.lantern.l1{left:1.5%}.lantern.l2{right:1.5%}}
 
+/* ============ 天气：下雨、下雪、起雾、刮风 ============ */
+.wx-fx{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;pointer-events:none}
+.wx-fx > *{position:absolute;display:block}
+#app.in-intro .wx-fx{display:none}
+.drop{top:-40px;width:2px;height:var(--h,18px);border-radius:1px;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,var(--o,.5)));animation:dropFall var(--t,1s) linear var(--d,0s) infinite}
+@keyframes dropFall{from{transform:translate3d(0,0,0) rotate(10deg)}to{transform:translate3d(calc(var(--vh)*-19),calc(var(--vh)*104 + 60px),0) rotate(10deg)}}
+.wx-flash{top:0;left:0;right:0;bottom:0;background:#fff;opacity:0;animation:wxFlash 9s linear 2s infinite}
+@keyframes wxFlash{0%,88%,100%{opacity:0}88.6%{opacity:.26}89.4%{opacity:0}90.4%{opacity:.16}91.6%{opacity:0}}
+.wx-fog{left:-30%;width:160%;height:26%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.45),rgba(255,255,255,0));animation:fogDrift 26s ease-in-out infinite alternate}
+.wx-fog.f1{top:28%}
+.wx-fog.f2{top:50%;animation-duration:34s;animation-direction:alternate-reverse}
+@keyframes fogDrift{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
+#app.wx-dim .sky-cloud{opacity:.34}
+#app.wx-dim .sc3{opacity:.26}
+#app[data-tod="night"].wx-dim .sky-cloud{opacity:.14}
+#app.wx-wind .yard-sprig{--sw:10deg;animation-duration:1.4s}
+#app.wx-wind .sky-cloud{animation-duration:16s}
+
 /* 屏幕比较矮的手机：收紧一点 */
 @media (max-height:620px){
   .hero{margin-top:calc(var(--vh)*.8)}
@@ -806,6 +880,18 @@ svg{display:block}
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.8v4.4c0 .6.4 1 1 1h2.6l4 3.3c.6.5 1.4.1 1.4-.7V6.2c0-.8-.8-1.2-1.4-.7l-4 3.3H5c-.6 0-1 .4-1 1z"/><path d="M16.2 9.2c1.3 1.6 1.3 4 0 5.6M18.6 6.8c2.6 3 2.6 7.4 0 10.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.8v4.4c0 .6.4 1 1 1h2.6l4 3.3c.6.5 1.4.1 1.4-.7V6.2c0-.8-.8-1.2-1.4-.7l-4 3.3H5c-.6 0-1 .4-1 1z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+
+    <!-- 天气小图标 -->
+    <symbol id="w-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 2.8V5M12 19v2.2M2.8 12H5M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M5.5 18.5l1.6-1.6M16.9 7.1l1.6-1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="w-moon" viewBox="0 0 24 24"><path d="M19.6 14.8A8 8 0 1 1 9.2 4.4a8.5 8.5 0 0 0 10.4 10.4z"/></symbol>
+    <symbol id="w-cloud" viewBox="0 0 24 24"><circle cx="8.2" cy="14.2" r="3.8"/><circle cx="12.8" cy="10.9" r="5.2"/><circle cx="17.4" cy="14.6" r="3.4"/><rect x="8.2" y="13.2" width="9.2" height="4.8"/></symbol>
+    <symbol id="w-partly" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8.6" cy="8.6" r="3.3"/><path d="M8.6 2.2v1.3M2.2 8.6h1.3M4.1 4.1l.9.9M13.1 4.1l-.9.9M4.1 13.1l.9-.9"/></g><circle cx="10.6" cy="16" r="3.2"/><circle cx="14.6" cy="13.1" r="4.5"/><circle cx="18.6" cy="16.3" r="3"/><rect x="10.6" y="15.2" width="8" height="4.1"/></symbol>
+    <symbol id="w-partly-n" viewBox="0 0 24 24"><path d="M10.8 8.9A4 4 0 1 1 5.6 3.7a4.25 4.25 0 0 0 5.2 5.2z"/><circle cx="10.6" cy="16" r="3.2"/><circle cx="14.6" cy="13.1" r="4.5"/><circle cx="18.6" cy="16.3" r="3"/><rect x="10.6" y="15.2" width="8" height="4.1"/></symbol>
+    <symbol id="w-rain" viewBox="0 0 24 24"><circle cx="8.4" cy="11.2" r="3.4"/><circle cx="12.6" cy="8.3" r="4.6"/><circle cx="16.6" cy="11.5" r="3.1"/><rect x="8.4" y="10.4" width="8.2" height="4.2"/><path d="M8.8 17.4l-1.2 3M12.8 17.4l-1.2 3M16.8 17.4l-1.2 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="w-snow" viewBox="0 0 24 24"><circle cx="8.4" cy="11.2" r="3.4"/><circle cx="12.6" cy="8.3" r="4.6"/><circle cx="16.6" cy="11.5" r="3.1"/><rect x="8.4" y="10.4" width="8.2" height="4.2"/><circle cx="8.2" cy="18.3" r="1.4"/><circle cx="12.4" cy="20.3" r="1.4"/><circle cx="16.6" cy="18.3" r="1.4"/></symbol>
+    <symbol id="w-storm" viewBox="0 0 24 24"><circle cx="8.4" cy="11.2" r="3.4"/><circle cx="12.6" cy="8.3" r="4.6"/><circle cx="16.6" cy="11.5" r="3.1"/><rect x="8.4" y="10.4" width="8.2" height="4.2"/><path d="M13.4 14.2l-3.4 4.6h2.7l-1.5 4.2 4.5-5.8h-2.8l1.8-3z"/></symbol>
+    <symbol id="w-fog" viewBox="0 0 24 24"><path d="M4 8.5h16M6.5 12.5h13M4 16.5h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="w-wind" viewBox="0 0 24 24"><path d="M3 8.6h10.2a2.6 2.6 0 1 0-2.6-2.6M3 12.8h14.6a2.6 2.6 0 1 1-2.6 2.6M3 17h7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 
     <!-- 冰美人百合：白色花瓣，中间一点粉 -->
     <symbol id="lily" viewBox="0 0 100 100">
@@ -872,6 +958,7 @@ svg{display:block}
     <div class="sky-cloud sc1"></div>
     <div class="sky-cloud sc2"></div>
     <div class="sky-cloud sc3"></div>
+    <div class="wx-fx" id="wxFx"></div>
   </div>
 
   <!-- 节日的小动画（雪花、爱心、灯笼、烟花），平时是空的 -->
@@ -1016,6 +1103,7 @@ svg{display:block}
   <section class="screen" id="home" aria-label="首页">
     <div class="home-top">
       <p class="today" id="todayChip"></p>
+      <button class="wx" id="wxChip" type="button" hidden aria-label="天气"><svg class="wx-ic" aria-hidden="true"><use id="wxIcon" href="#w-cloud"/></svg><span id="wxTemp"></span></button>
       <button class="icon-btn" id="btnLetter" type="button" aria-label="再看一遍那封信"><svg><use href="#i-env"/></svg></button>
     </div>
 
@@ -1623,9 +1711,10 @@ function catSVG(id) {
   var L = '#6b5a8e', F = '#fff3d6', K = '#d39657';
   var head = 'M50 94C50 60 77 40 110 40s60 20 60 54c0 28-25 44-60 44S50 122 50 94z';
   var hat = 'M-17 0L0-36 17 0Q0 4.5-17 0z';
+  var scarfEnd = 'M85 142L99 144.2 96.3 175.2Q96 177.8 93.4 177.5L84.8 176.5Q82.2 176.2 82.4 173.6Z';
   return '' +
   '<svg class="cat" id="' + id + '" viewBox="0 0 220 212" aria-hidden="true">' +
-    '<defs><clipPath id="' + id + '-hc"><path d="' + head + '"/></clipPath><clipPath id="' + id + '-hat"><path d="' + hat + '"/></clipPath></defs>' +
+    '<defs><clipPath id="' + id + '-hc"><path d="' + head + '"/></clipPath><clipPath id="' + id + '-hat"><path d="' + hat + '"/></clipPath><clipPath id="' + id + '-sc"><path d="' + scarfEnd + '"/></clipPath></defs>' +
     '<ellipse class="c-shadow" cx="110" cy="199" rx="62" ry="8"/>' +
     '<g class="c-all">' +
       '<g class="c-tail">' +
@@ -1678,6 +1767,15 @@ function catSVG(id) {
         '<path d="M110 140l15-8q4-2 4 2v12q0 4-4 2z" fill="#b3a1ee" stroke="' + L + '" stroke-width="2.5" stroke-linejoin="round"/>' +
         '<circle cx="110" cy="140" r="4.6" fill="#957fe0" stroke="' + L + '" stroke-width="2.5"/>' +
       '</g>' +
+      '<g class="c-scarf">' +                                   // 冷的时候：粉色小围巾（代替领结）
+        '<path d="' + scarfEnd + '" fill="#f4a3bd"/>' +
+        '<g clip-path="url(#' + id + '-sc)" fill="none" stroke="#fffaf0" stroke-width="3.6"><path d="M76 155.6l26 4.1M75 164.4l26 4.1"/></g>' +
+        '<path d="' + scarfEnd + '" fill="none" stroke="' + L + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<path d="M86 178.6l-.5 4.4M89.7 179l-.3 4.5M93.3 179.4l-.1 4.4" fill="none" stroke="#e58aa8" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M74 128C86 140 134 140 146 128C150 132 149.5 141 144.5 145.5C130 156.5 90 156.5 75.5 145.5C70.5 141 70 132 74 128Z" fill="#f4a3bd" stroke="' + L + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<path d="M91 142.8l-.8 7.8M103.5 145.2l-.3 8.4M116.5 145.2l.3 8.4M129 142.8l.8 7.8" fill="none" stroke="#e58aa8" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<path d="M80 133.5q6 5.5 14 7.6" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.6" stroke-linecap="round"/>' +
+      '</g>' +
     '</g>' +
     '<g class="c-zzz" fill="#fff" font-weight="800" font-family="ui-rounded,system-ui,sans-serif"><text x="170" y="58" font-size="21">z</text><text x="185" y="40" font-size="16">z</text><text x="196" y="25" font-size="12">z</text></g>' +
   '</svg>';
@@ -1686,9 +1784,10 @@ function catSVG(id) {
 var catBox = $('#catBox'), bubble = $('#bubble'), pud = $('#pud');
 catBox.innerHTML = catSVG('cat');
 var cat = $('#cat');
-var catState = { sleeping: false, tapLine: 0, streak: 0, lastTap: 0, sleepTaps: 0, happyTimer: 0, wagTimer: 0, purrTimer: 0, drag: null };
+var catState = { sleeping: false, tapLine: 0, streak: 0, lastTap: 0, sleepTaps: 0, happyTimer: 0, wagTimer: 0, purrTimer: 0, drag: null, sayAt: 0 };
 
 function say(text, pop) {
+  catState.sayAt = Date.now();
   bubble.textContent = text || '';
   if (pop === false) return;
   bubble.classList.remove('is-pop'); reflow(bubble); bubble.classList.add('is-pop');
@@ -1835,6 +1934,7 @@ function renderHome() {
   var santa = !bd && !!fe && fe.hat === 'santa', red = !!fe && fe.bow === 'red';   // 节日：圣诞帽、红领结
   [cat, eggCatEl].forEach(function (c) { if (c) { c.classList.toggle('is-santa', santa); c.classList.toggle('is-redbow', red); } });
   $('#catWrap').classList.toggle('has-hat', bd || santa);
+  if (Weather) Weather.paint();                                 // 天气：右上角温度、天上下雨下雪、冷了围围巾
 }
 
 function renderCount(n) {
@@ -1914,15 +2014,21 @@ function enterHome(fresh) {
   show('home');
   fitHome();
   var st = noteInfo(), h = Clock.now().getHours(), ms = milestoneOn(st.n);
-  clearTimeout(home.bubbleTimer);
+  clearTimeout(home.bubbleTimer); home.bubbleTimer = 0;
+  var normal = !catState.sleeping && !home.birthday && !(home.fest && home.fest.cat) && !ms;
+  home.notePrompt = normal && st.hasToday && !isRead(st.idx);   // 有没拆的纸条：过一会儿提醒她
+  home.wxMild = normal;                                          // "有点凉""天气真好"这种，平常日子才说
+  home.wxDone = false;
   if (catState.sleeping) say(C.cat.sleep, false);
   else if (home.birthday) say(C.cat.birthday || C.cat.anniversary, false);
   else if (home.fest && home.fest.cat) say(home.fest.cat, false);
   else if (ms) say(C.cat.anniversary, false);
   else {
-    say(greetLine(h), false);
-    if (st.hasToday && !isRead(st.idx)) home.bubbleTimer = setTimeout(function () { if (current === 'home' && !catState.sleeping) say(C.cat.newNote); }, 4200);
+    var wl = Weather.lead(h);                                   // 下雨、降温、刮大风：一进门先提醒
+    if (wl) home.wxDone = true;
+    say(wl || greetLine(h), false);
   }
+  if (!catState.sleeping) home.bubbleTimer = setTimeout(followUp, 4200);
   if (fresh) {
     var el = $('#home');
     el.classList.remove('is-enter'); reflow(el); el.classList.add('is-enter');
@@ -1936,6 +2042,37 @@ function enterHome(fresh) {
   }
 }
 
+/* 进首页之后，布丁隔一会儿再说一句：先说还没说过的天气，再提醒拆纸条 */
+function followUp() {
+  home.bubbleTimer = 0;
+  if (current !== 'home' || catState.sleeping) return;
+  if (!home.wxDone) {
+    var w = Weather.next(Clock.now().getHours(), home.wxMild);
+    if (w) { home.wxDone = true; say(w); home.bubbleTimer = setTimeout(followUp, 4200); return; }
+  }
+  if (home.notePrompt) {
+    home.notePrompt = false;
+    var st = noteInfo();
+    if (st.hasToday && !isRead(st.idx)) say(C.cat.newNote);
+  }
+}
+/* 天气晚到了一会儿：首页正闲着的话，布丁补一句 */
+function wxArrived() {
+  if (current !== 'home' || catState.sleeping || home.bubbleTimer || home.wxDone) return;
+  if (!Weather.pending(Clock.now().getHours(), home.wxMild)) return;
+  home.bubbleTimer = setTimeout(followUp, Math.max(600, 3600 - (Date.now() - catState.sayAt)));
+}
+/* 点右上角的温度：现在的天气 → 跟他那边比一比 → 明天，轮着说 */
+var wxTapN = 0;
+$('#wxChip').addEventListener('click', function () {
+  var line = Weather.detail(wxTapN, catState.sleeping);
+  if (!line) return;
+  wxTapN++;
+  clearTimeout(home.bubbleTimer); home.bubbleTimer = 0; home.notePrompt = false; home.wxDone = true;
+  say(line); Sound.play('pop'); vibrate(6);
+  if (!catState.sleeping) catHappy(900);
+});
+
 /* 每秒走一下：过了零点自动刷新；整点换天色；纪念日前一天倒计时到秒 */
 function tick() {
   var now = Clock.now();
@@ -1943,10 +2080,12 @@ function tick() {
   if (now.getHours() !== home.hour) {
     home.hour = now.getHours();
     applyTod(home.hour);
+    Weather.paint();                                            // 白天黑夜换天气图标
     var sl = isSleepHour(home.hour);
     if (sl !== catState.sleeping) { setCatSleep(sl); if (current === 'home') say(sl ? C.cat.sleep : (home.birthday && C.cat.birthday) || (home.fest && home.fest.cat) || greetLine(home.hour)); }
   }
   if (home.ticker) updateTicker(now);
+  if (!document.hidden) Weather.refresh();                      // 天气超过一小时就重新查（查过就不会重复查）
 }
 
 /* —— 彩蛋：连点三下大数字（第 69、78 天点一下就行） —— */
@@ -2483,6 +2622,303 @@ var Fest = (function () {
   };
 })();
 
+/* ================= 天气关心 =================
+   数据来自 Open-Meteo：一次查她和他两个城市；存在本地，一小时内不重复查；查不到就什么都不显示。 */
+var Weather = (function () {
+  var W = C.weather || {}, her = W.her || {}, me = W.me || {}, L = W.lines || {};
+  function geo(p) { return !!p && isFinite(parseFloat(p.lat)) && isFinite(parseFloat(p.lon)); }
+  var ok = W.on !== false && geo(her), hasMe = ok && geo(me);
+  var HOUR = 36e5, KEY = 'wx';
+  var data = null, busy = false, lastTry = 0, saidMem = null, fxNow = '';
+  var simKind = Q.get('wx'), sim = ok && !!simKind;
+  var chip = $('#wxChip'), fxBox = $('#wxFx'), reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  function num(x) { return typeof x === 'number' && isFinite(x) ? x : null; }
+  function deg(x) { return x == null ? '' : Math.round(x) + '°'; }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+
+  /* —— 天气代码（WMO） —— */
+  var DESC = { 0: '晴', 1: '晴', 2: '多云', 3: '阴天', 45: '有雾', 48: '有雾', 51: '毛毛雨', 53: '毛毛雨', 55: '毛毛雨', 56: '冻雨', 57: '冻雨',
+    61: '小雨', 63: '中雨', 65: '大雨', 66: '冻雨', 67: '冻雨', 71: '小雪', 73: '中雪', 75: '大雪', 77: '小雪',
+    80: '阵雨', 81: '阵雨', 82: '暴雨', 85: '阵雪', 86: '大雪', 95: '雷雨', 96: '雷雨', 97: '雷雨', 99: '雷雨' };
+  function kindOf(c) {
+    if (c == null) return '';
+    if (c >= 95) return 'storm';
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
+    if (c >= 51) return 'rain';
+    if (c === 45 || c === 48) return 'fog';
+    if (c === 3) return 'cloud';
+    if (c === 2) return 'partly';
+    return 'clear';
+  }
+  function desc(c) { return c == null ? '' : DESC[c] || { storm: '雷雨', snow: '下雪', rain: '下雨', fog: '有雾', cloud: '阴天', partly: '多云', clear: '晴' }[kindOf(c)] || ''; }
+  function rainy(cur) { var k = kindOf(cur.c); return k === 'rain' || k === 'storm' || (cur.p != null && cur.p >= 0.1 && k !== 'snow'); }
+
+  /* —— 去 Open-Meteo 查 —— */
+  function norm(j, withHours) {                    // 一个城市的数据 → { cur, days, hours }
+    if (!j || typeof j !== 'object') return null;
+    var c = j.current || {}, d = j.daily || {}, hr = j.hourly || {}, out = { cur: null, days: {} }, any = false;
+    if (num(c.temperature_2m) != null) out.cur = { t: num(c.temperature_2m), a: num(c.apparent_temperature), c: num(c.weather_code), p: num(c.precipitation),
+      g: num(c.wind_gusts_10m), w: num(c.wind_speed_10m), wd: num(c.wind_direction_10m), day: c.is_day !== 0 };
+    (Array.isArray(d.time) ? d.time : []).forEach(function (k, i) {
+      function v(n) { return num((d[n] || [])[i]); }
+      if (typeof k !== 'string') return;
+      out.days[k.slice(0, 10)] = { c: v('weather_code'), hi: v('temperature_2m_max'), lo: v('temperature_2m_min'), pp: v('precipitation_probability_max'), gm: v('wind_gusts_10m_max'), uv: v('uv_index_max') };
+      any = true;
+    });
+    if (withHours && Array.isArray(hr.time)) {
+      out.hours = {};
+      hr.time.forEach(function (k, i) { if (typeof k === 'string') out.hours[k.slice(0, 13)] = { c: num((hr.weather_code || [])[i]), pp: num((hr.precipitation_probability || [])[i]) }; });
+    }
+    return out.cur || any ? out : null;
+  }
+  function url() {
+    var pts = hasMe ? [her, me] : [her];
+    function list(k) { return pts.map(function (p) { return parseFloat(p[k]).toFixed(3); }).join(','); }
+    return 'https://api.open-meteo.com/v1/forecast?latitude=' + list('lat') + '&longitude=' + list('lon') +
+      '&current=temperature_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m' +
+      '&hourly=weather_code,precipitation_probability' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max,uv_index_max' +
+      '&timezone=auto&forecast_days=2';
+  }
+  function load() {
+    if (!ok || sim || busy || typeof fetch !== 'function') return;
+    if (Date.now() - lastTry < 5 * 6e4) return;                  // 刚查过（或刚失败）：5 分钟内不再查
+    busy = true; lastTry = Date.now();
+    var ctl = null, timer = 0, req;
+    try { ctl = new AbortController(); timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 9000); } catch (e) { ctl = null; }
+    try { req = fetch(url(), ctl ? { signal: ctl.signal } : undefined); } catch (e) { busy = false; clearTimeout(timer); return; }
+    req.then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        var arr = Array.isArray(j) ? j : [j], h = norm(arr[0], true);
+        if (!h) throw new Error('empty');
+        data = { at: Date.now(), her: h, me: hasMe ? norm(arr[1], false) : null };
+        Store.set(KEY, data);
+        changed();
+      })
+      .catch(function () {})
+      .then(function () { busy = false; clearTimeout(timer); });
+  }
+  function refresh() { if (ok && !sim && (!data || Date.now() - data.at > HOUR)) load(); }
+
+  /* —— 假天气（网址带 ?wx=rain 这种，方便看效果，不去网上查） —— */
+  var SIM = {   // c 天气代码 t 温度 a 体感 p 降水 g 阵风 wd 风向 | 今天 hi lo pp 下雨概率 gm uv | 明天 tc thi tlo tpp tgm | 他那边 mc mt
+    rain:     { c: 63, t: 11, a: 9,   p: 1.4, g: 24, wd: 200, hi: 13, lo: 8,  pp: 90, gm: 35, uv: 1, tc: 3,  thi: 14, tlo: 7,  tpp: 20, tgm: 25, mc: 3,  mt: 13 },
+    storm:    { c: 95, t: 14, a: 13,  p: 3.2, g: 46, wd: 160, hi: 16, lo: 10, pp: 95, gm: 62, uv: 1, tc: 61, thi: 15, tlo: 9,  tpp: 70, tgm: 30, mc: 95, mt: 15 },
+    snow:     { c: 73, t: 0,  a: -4,  p: 0.8, g: 18, wd: 10,  hi: 2,  lo: -2, pp: 85, gm: 30, uv: 1, tc: 71, thi: 3,  tlo: -3, tpp: 60, tgm: 20, mc: 3,  mt: 2 },
+    wind:     { c: 1,  t: 9,  a: 3.5, p: 0,   g: 78, wd: 340, hi: 12, lo: 5,  pp: 5,  gm: 88, uv: 3, tc: 1,  thi: 13, tlo: 4,  tpp: 0,  tgm: 70, mc: 1,  mt: 11 },
+    cold:     { c: 0,  t: 2,  a: -1,  p: 0,   g: 12, wd: 300, hi: 9,  lo: -1, pp: 0,  gm: 20, uv: 2, tc: 1,  thi: 10, tlo: 0,  tpp: 0,  tgm: 20, mc: 0,  mt: 4 },
+    hot:      { c: 0,  t: 33, a: 35,  p: 0,   g: 15, wd: 180, hi: 35, lo: 22, pp: 0,  gm: 25, uv: 9, tc: 0,  thi: 34, tlo: 21, tpp: 0,  tgm: 20, mc: 0,  mt: 34 },
+    fog:      { c: 45, t: 8,  a: 7,   p: 0,   g: 5,  wd: 90,  hi: 14, lo: 6,  pp: 10, gm: 15, uv: 2, tc: 2,  thi: 15, tlo: 6,  tpp: 10, tgm: 15, mc: 3,  mt: 10 },
+    nice:     { c: 1,  t: 19, a: 19,  p: 0,   g: 14, wd: 120, hi: 21, lo: 12, pp: 0,  gm: 22, uv: 5, tc: 1,  thi: 22, tlo: 12, tpp: 0,  tgm: 20, mc: 1,  mt: 20 },
+    later:    { c: 3,  t: 14, a: 13,  p: 0,   g: 20, wd: 180, hi: 15, lo: 10, pp: 80, gm: 30, uv: 2, tc: 3,  thi: 15, tlo: 9,  tpp: 30, tgm: 25, mc: 3,  mt: 15, soon: 63 },
+    tomorrow: { c: 2,  t: 15, a: 15,  p: 0,   g: 12, wd: 150, hi: 17, lo: 9,  pp: 10, gm: 20, uv: 3, tc: 63, thi: 12, tlo: 7,  tpp: 90, tgm: 30, mc: 2,  mt: 16 }
+  };
+  function simData(kind) {
+    var s = SIM[kind];
+    if (!s) return null;                                          // ?wx=off（或者写错了）：当作查不到天气
+    var n = today(), h = Clock.now().getHours(), k0 = D.str(n), k1 = D.str(n + 1);
+    var hp = { cur: { t: s.t, a: s.a, c: s.c, p: s.p, g: s.g, w: Math.round(s.g * 0.6), wd: s.wd, day: h >= 8 && h < 18 }, days: {}, hours: {} };
+    hp.days[k0] = { c: s.c, hi: s.hi, lo: s.lo, pp: s.pp, gm: s.gm, uv: s.uv };
+    hp.days[k1] = { c: s.tc, hi: s.thi, lo: s.tlo, pp: s.tpp, gm: s.tgm, uv: 2 };
+    for (var i = 0; i < 48; i++) {
+      var soon = !!s.soon && i > h && i <= h + 3;
+      hp.hours[D.str(n + Math.floor(i / 24)) + 'T' + pad(i % 24)] = soon ? { c: s.soon, pp: 80 } : i < 24 ? { c: s.c, pp: Math.min(s.pp, 20) } : { c: s.tc, pp: s.tpp };
+    }
+    var mk = kindOf(s.mc);
+    var mp = { cur: { t: s.mt, a: s.mt, c: s.mc, p: mk === 'rain' || mk === 'storm' ? 1 : 0, g: 10, w: 6, wd: 180, day: true }, days: {} };
+    return { at: Date.now(), her: hp, me: hasMe ? mp : null, sim: true };
+  }
+
+  /* —— 现在、今天、明天 —— */
+  function fresh() { return !!data && Date.now() - data.at < 1.5 * HOUR; }    // "现在"的数据一个半小时内才算数
+  function curOf(p) { return fresh() && p && p.cur ? p.cur : null; }
+  function dayOf(p, off) { return p && p.days ? p.days[D.str(today() + (off || 0))] || null : null; }
+  function soonKind(h) {                                          // 接下来几个小时（今天之内）会不会下雨下雪
+    var hp = data && data.her;
+    if (!hp || !hp.hours) return '';
+    var d = D.str(today());
+    for (var i = h; i <= Math.min(h + 6, 23); i++) {
+      var x = hp.hours[d + 'T' + pad(i)];
+      if (!x || x.pp == null || x.pp < 60) continue;
+      var k = kindOf(x.c);
+      if (k === 'snow') return 'snowLater';
+      if (k === 'rain' || k === 'storm') return 'rainLater';
+    }
+    return '';
+  }
+  function nowKind(h) {                                           // 现在最该提醒她的一件事
+    var hp = data && data.her, cur = curOf(hp), td = dayOf(hp, 0);
+    if (!cur && !td) return '';
+    var k = kindOf(cur ? cur.c : td.c), a = cur ? (cur.a != null ? cur.a : cur.t) : null;
+    if (cur && k === 'storm') return 'storm';
+    if (cur && rainy(cur)) return 'rain';
+    if (cur && k === 'snow') return 'snow';
+    var s = soonKind(h);
+    if (s) return s;
+    if (!hp.hours && td && td.pp != null && td.pp >= 70 && h < 14) {
+      var dk = kindOf(td.c);
+      if (dk === 'snow') return 'snowLater';
+      if (dk === 'rain' || dk === 'storm') return 'rainLater';
+    }
+    if (cur ? cur.g != null && cur.g >= 50 : td && td.gm != null && td.gm >= 60) {
+      return cur && cur.wd != null && (cur.wd >= 290 || cur.wd <= 40) ? 'tramuntana' : 'wind';   // 北风就是 tramuntana
+    }
+    if (a != null ? a <= 4 : td && td.hi != null && td.hi <= 8) return 'cold';
+    if (cur ? cur.t >= 32 : td && td.hi != null && td.hi >= 33) return 'hot';
+    if (cur && k === 'fog') return 'fog';
+    if (a != null ? a <= 11 : td && td.hi != null && td.hi <= 13) return 'chilly';
+    if (td && td.uv != null && td.uv >= 7 && (k === 'clear' || k === 'partly') && h >= 9 && h < 17) return 'sunny';
+    if (cur && (k === 'clear' || k === 'partly') && cur.t >= 15 && cur.t <= 27 && h >= 7 && h < 19) return 'nice';
+    return '';
+  }
+  function tomorrowKind() {
+    var hp = data && data.her, tm = dayOf(hp, 1), td = dayOf(hp, 0);
+    if (!tm) return '';
+    var k = kindOf(tm.c), pp = tm.pp == null ? 100 : tm.pp;
+    if (k === 'storm' && pp >= 50) return 'tomorrowStorm';
+    if (k === 'snow' && pp >= 50) return 'tomorrowSnow';
+    if (k === 'rain' && pp >= 60) return 'tomorrowRain';
+    if (tm.gm != null && tm.gm >= 60) return 'tomorrowWind';
+    if (td && td.hi != null && tm.hi != null && td.hi - tm.hi >= 5) return 'tomorrowDrop';
+    if (tm.lo != null && tm.lo <= 1) return 'tomorrowFrost';
+    if ((k === 'clear' || k === 'partly') && tm.hi != null && tm.hi >= 16 && tm.hi <= 28) return 'tomorrowNice';
+    return '';
+  }
+
+  /* —— 布丁说什么：每种一天只说一次 —— */
+  var STRONG = { storm: 1, rain: 1, rainLater: 1, snow: 1, snowLater: 1, wind: 1, tramuntana: 1, cold: 1, hot: 1, fog: 1 };
+  var GROUP = { chilly: 'cold', tramuntana: 'wind' };
+  function groupOf(k) { return /^tomorrow/.test(k) ? 'tomorrow' : GROUP[k] || k; }
+  function saidMap() {
+    var d = D.str(today()), m = sim ? saidMem : Store.get('wxSaid', null);
+    if (!m || m.d !== d || !m.k || typeof m.k !== 'object') m = { d: d, k: {} };
+    return m;
+  }
+  function isSaid(k) { return !!saidMap().k[groupOf(k)]; }
+  function markSaid(k) { var m = saidMap(); m.k[groupOf(k)] = 1; if (sim) saidMem = m; else Store.set('wxSaid', m); }
+  function ctxFor(k) {
+    var hp = data && data.her, cur = curOf(hp), dd = dayOf(hp, /^tomorrow/.test(k) ? 1 : 0), mc = curOf(data && data.me);
+    return { t: cur ? cur.t : null, hi: dd ? dd.hi : null, lo: dd ? dd.lo : null, me: mc ? mc.t : null, day: dayCount(today()) };
+  }
+  function usable(line, ctx) { var good = true; String(line).replace(/\{(\w+)\}/g, function (m, k) { if (ctx[k] == null) good = false; return m; }); return good; }
+  function fill(line, ctx) { return String(line).replace(/\{(\w+)\}/g, function (m, k) { return ctx[k] == null ? '' : String(Math.round(ctx[k])); }); }
+  function lineFor(k, dry) {
+    var ctx = ctxFor(k), list = [].concat(L[k] || []).filter(function (x) { return x && usable(x, ctx); });
+    if (!list.length) return '';
+    return dry ? list[0] : fill(pickFresh('wx-' + k, list), ctx);
+  }
+  function candidates(h) {                                        // 还没说过的天气提醒，要紧的排前面
+    if (!ok || !data || isSleepHour(h)) return [];
+    var out = [], nk = nowKind(h), tk = h >= 18 ? tomorrowKind() : '';
+    if (nk) out.push({ k: nk, strong: !!STRONG[nk], now: true });
+    if (tk) out.push({ k: tk, strong: tk !== 'tomorrowNice', now: false });
+    if (out.length === 2 && out[1].strong && !out[0].strong) out.reverse();
+    return out.filter(function (x) { return !isSaid(x.k) && !!lineFor(x.k, true); });
+  }
+  function take(x) { if (!x) return ''; markSaid(x.k); return lineFor(x.k); }
+
+  /* —— 点温度时说的话 —— */
+  function range(d) { return d.lo != null && d.hi != null ? Math.round(d.lo) + '° 到 ' + Math.round(d.hi) + '°' : d.hi != null ? '最高 ' + deg(d.hi) : ''; }
+  function compare(cur, mc) {
+    var hr = rainy(cur), mr = rainy(mc), dt = Math.round(cur.t) - Math.round(mc.t);
+    return (hr && mr ? L.bothRain : hr ? L.herRain : mr ? L.hisRain : dt <= -2 ? L.colder : dt >= 2 ? L.warmer : L.same) || '';
+  }
+  function tomorrowTail(tm) {
+    var k = kindOf(tm.c), wet = tm.pp == null || tm.pp >= 50;
+    return (k === 'rain' || k === 'storm') && wet ? ' 记得带伞喵' : k === 'snow' && wet ? ' 穿厚点喵' : '喵';
+  }
+  function detail(i, sleeping) {
+    if (!ok || !data) return '';
+    var hp = data.her, cur = curOf(hp), td = dayOf(hp, 0), tm = dayOf(hp, 1), mc = curOf(data.me), out = [];
+    if (sleeping) {
+      if (tm) return ('明天 ' + range(tm) + ' ' + desc(tm.c)).trim() + '\n…快去睡觉啦喵';
+      return cur ? ('现在 ' + deg(cur.t) + ' ' + desc(cur.c)).trim() + '\n…快去睡觉啦喵' : '';
+    }
+    if (cur) out.push(('现在 ' + deg(cur.t) + ' ' + desc(cur.c)).trim() + (td ? '\n今天 ' + range(td) + ' 喵' : '喵'));
+    else if (td) out.push('今天 ' + range(td) + '\n' + desc(td.c) + '喵');
+    if (cur && mc) { var tail = compare(cur, mc); out.push('你那边 ' + deg(cur.t) + '  他那边 ' + deg(mc.t) + (tail ? '\n' + tail : '')); }
+    if (tm) out.push('明天 ' + range(tm) + '\n' + desc(tm.c) + tomorrowTail(tm));
+    return out.length ? out[i % out.length] : '';
+  }
+
+  /* —— 首页的样子：右上角图标和温度、天上下雨下雪、布丁的围巾 —— */
+  function look() {
+    var hp = data && data.her, cur = curOf(hp), td = dayOf(hp, 0);
+    if (!cur && !td) return null;
+    var c = cur ? cur.c : td.c, k = kindOf(c), h = Clock.now().getHours();
+    if (cur && k !== 'storm' && k !== 'snow' && rainy(cur)) k = 'rain';
+    var night = cur ? !cur.day : (h < 7 || h >= 19);
+    var wind = cur ? cur.g != null && cur.g >= 50 : td.gm != null && td.gm >= 60;
+    var a = cur ? (cur.a != null ? cur.a : cur.t) : null;
+    var icon = k === 'storm' ? 'w-storm' : k === 'snow' ? 'w-snow' : k === 'rain' ? 'w-rain' : k === 'fog' ? 'w-fog' : wind ? 'w-wind' :
+      k === 'cloud' || !k ? 'w-cloud' : k === 'partly' ? (night ? 'w-partly-n' : 'w-partly') : (night ? 'w-moon' : 'w-sun');
+    return {
+      k: k, icon: icon, live: !!cur, wind: wind,
+      temp: cur ? deg(cur.t) : deg(td.hi),
+      text: cur ? ('现在 ' + deg(cur.t) + ' ' + desc(c)).trim() : ('今天 ' + range(td) + ' ' + desc(c)).trim(),
+      cold: a != null ? a <= 8 : td.hi != null && td.hi <= 11
+    };
+  }
+  function setFx(k) {
+    if (k === fxNow) return;
+    fxNow = k;
+    var html = '', i, z;
+    if (k === 'rain' || k === 'storm') {
+      for (i = 0; i < 36; i++) html += '<i class="drop" style="left:' + rnd(-2, 140).toFixed(1) + '%;--h:' + Math.round(rnd(12, 24)) + 'px;--o:' + rnd(0.45, 0.8).toFixed(2) +
+        ';--t:' + rnd(0.75, 1.25).toFixed(2) + 's;--d:-' + rnd(0, 1.3).toFixed(2) + 's"></i>';
+      if (k === 'storm') html += '<i class="wx-flash"></i>';
+    } else if (k === 'snow') {
+      for (i = 0; i < 36; i++) {
+        z = rnd(3.5, 8).toFixed(1);
+        html += '<i class="flake" style="left:' + rnd(-4, 100).toFixed(1) + '%;width:' + z + 'px;height:' + z + 'px;--o:' + rnd(0.45, 0.95).toFixed(2) +
+          ';--dx:' + Math.round(rnd(-30, 50)) + 'px;--t:' + rnd(8, 16).toFixed(1) + 's;--d:-' + rnd(0, 16).toFixed(1) + 's"></i>';
+      }
+    } else if (k === 'fog') html = '<i class="wx-fog f1"></i><i class="wx-fog f2"></i>';
+    fxBox.innerHTML = html;
+  }
+  function paint() {
+    var lk = ok && data ? look() : null;
+    chip.hidden = !lk;
+    if (lk) {
+      $('#wxIcon').setAttribute('href', '#' + lk.icon);
+      $('#wxTemp').textContent = lk.temp;
+      chip.setAttribute('aria-label', (her.name ? her.name + ' ' : '') + lk.text);
+    }
+    var festFx = !!(home.fest && home.fest.effects && home.fest.effects.length);   // 节日有自己的小动画，就不下雨了
+    app.classList.toggle('wx-dim', !!lk && /^(cloud|rain|snow|storm|fog)$/.test(lk.k));
+    app.classList.toggle('wx-wind', !!lk && lk.wind);
+    setFx(lk && lk.live && !festFx && !reduce ? lk.k : '');
+    var scarf = !!lk && lk.cold && !(home.fest && home.fest.bow === 'red');      // 戴红领结的节日不围围巾
+    [cat, $('#eggcat')].forEach(function (el) { if (el) el.classList.toggle('is-scarf', scarf); });
+  }
+  function changed() {
+    var was = !chip.hidden;
+    paint();
+    if (!was && !chip.hidden && current === 'home') { chip.classList.remove('is-new'); reflow(chip); chip.classList.add('is-new'); }
+    wxArrived();
+  }
+  function init() {
+    if (ok && sim) data = simData(simKind);
+    else if (ok) {
+      var c = Store.get(KEY, null);
+      if (c && typeof c === 'object' && typeof c.at === 'number' && c.her && Date.now() - c.at < 12 * HOUR && c.at < Date.now() + 6e4) data = c;
+    }
+    paint();
+    refresh();
+  }
+
+  return {
+    init: init, refresh: refresh, paint: paint, detail: detail,
+    lead: function (h) { return take(candidates(h).filter(function (x) { return x.now && x.strong; })[0]); },        // 要紧的，进门就说
+    next: function (h, mild) { return take(candidates(h).filter(function (x) { return x.strong || mild; })[0]); },   // 打完招呼再说
+    pending: function (h, mild) { return candidates(h).some(function (x) { return x.strong || mild; }); },
+    state: function (h) { return { on: ok, sim: sim, data: data, now: data ? nowKind(h) : '', tomorrow: data ? tomorrowKind() : '', look: data ? look() : null }; }
+  };
+})();
+window.__gift.wx = Weather;
+
 /* ================= 启动 ================= */
 function boot() {
   setVh();
@@ -2490,10 +2926,12 @@ function boot() {
   syncMute();
   document.documentElement.style.setProperty('--photo-pos', C.photoPosition || '50% 30%');
   catBox.setAttribute('aria-label', '摸摸' + C.catName);
-  if (Clock.simLabel) { var sim = $('#sim'); sim.hidden = false; sim.textContent = '测试 ' + Clock.simLabel; }
+  var simText = [Clock.simLabel, Q.get('wx') ? '天气 ' + Q.get('wx') : ''].filter(Boolean).join(' ');
+  if (simText) { var sim = $('#sim'); sim.hidden = false; sim.textContent = '测试 ' + simText; }
 
   renderHome();
   Fest.set(home.fest);
+  Weather.init();
   var n = today(), seen = Store.get('introSeen', {}) || {};
   var first = !Store.get('visited', false);
   var replay = Q.has('replay') && Q.get('replay') !== '0';
