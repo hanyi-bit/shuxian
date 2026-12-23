@@ -29,6 +29,8 @@
    看天气提醒：      ?wx=rain 下雨，还可以换成 storm 打雷 / snow 下雪 / wind 大风 / cold 很冷 / hot 很热 /
                     fog 起雾 / nice 好天气 / later 待会儿下雨 / tomorrow 明天下雨 / off 查不到天气
                     比如 ?wx=tomorrow&time=20:00 看晚上提醒明天下雨（这些都是假天气，不会去网上查）
+   看养花：          ?date=2027-01-10（点花浇水，长到一半）  ?date=2026-12-24（浇水就开花）  ?date=2027-10-24（攒满一整束）
+                    网址带 ?date= 时浇的水不会记下来，刷新就能重来
    ===================================================================== */
 const CONFIG = {
 
@@ -164,6 +166,52 @@ const CONFIG = {
       colder:   '你那边冷一点 多穿点喵',
       warmer:   '你那边暖和一点喵',
       same:     '差不多呢 连天气都合拍喵',
+    },
+  },
+
+  /* ---------- 养花：一束冰美人 ---------- */
+  // 布丁旁边有一盆冰美人：每天点一下浇水，它就长高一点；每满一个月那天（24 号）浇水，花就开了。
+  // 漏几天不浇也不会枯，下次浇水一口气补上；24 号没来，花也会开着等她。
+  // 开过的花都收进花束（浇过水之后再点一下花就能看），一年攒满 12 朵。
+  // 她生日那天开的是紫色，满一年那朵是粉色。开花的日子跟着 startDate 自动算，不用改。
+  // 不想要这个功能，把 on 改成 false，就变回原来那枝百合。
+  flower: {
+    on: true,
+    // 每朵花带一句你的话，在花束里点那朵花就能看到。第 1 句给第 1 朵，往后每个月一句；\n 是换行
+    words: [
+      /*  1  2026-11-24 */ '第一朵花\n送给我最喜欢的人',
+      /*  2  2026-12-24 */ '平安夜开的花\n它也想陪你过圣诞',
+      /*  3  2027-01-24 */ '你生日这天开的\n所以是你最喜欢的紫色',      // 她生日，这朵是紫色的
+      /*  4  2027-02-24 */ '天还冷着\n它急着开给你看',
+      /*  5  2027-03-24 */ '春天来啦\n你比花好看',
+      /*  6  2027-04-24 */ '半年啦\n昨天是玫瑰 今天是冰美人',            // 前一天 4 月 23 日是 Sant Jordi，大家送玫瑰
+      /*  7  2027-05-24 */ '天暖了\n说好的 一起去看海',
+      /*  8  2027-06-24 */ '昨晚的烟花是圣胡安的\n今天这朵是你的',        // 6 月 23 日晚上是 Sant Joan，放烟花
+      /*  9  2027-07-24 */ '夏天的花\n晒着太阳想你',
+      /* 10  2027-08-24 */ '第十朵啦\n每一朵都是喜欢你',
+      /* 11  2027-09-24 */ '只差最后一朵\n就满一年啦',
+      /* 12  2027-10-24 */ '一周年快乐\n这一整束都是你的',              // 满一年，这朵是粉色的
+    ],
+    later: ['又开了一朵\n还是给你的', '每个月都有一朵\n每个月都更喜欢你', '花会一直开\n我会一直在'],   // 上面用完以后，后面的花轮着用这几句
+    // 布丁说的话。{left} 还有几天开花，{k} 第几朵，{d} 开花那天是几号
+    lines: {
+      hello:    '他给你种了一盆冰美人喵\n点一下 给它浇浇水',             // 第一次看到这盆花
+      thirsty:  ['花花渴了喵\n点一下 给它喝点水', '今天还没浇花喵', '浇浇花吧喵\n它想快点长大'],
+      newOne:   '昨天那朵收进花束啦\n新的一朵也要喝水喵',                // 开花的第二天
+      ready:    '花苞鼓鼓的 今天要开啦\n快给它浇水喵',                   // 24 号当天
+      waiting:  '{d} 号开的花\n一直在等你喵',                          // 24 号没来，过几天才来
+      // 浇完水之后
+      sprout:   ['冒出小芽啦喵', '小芽喝饱了喵\n还有 {left} 天开花', '咕嘟咕嘟\n小芽喝得好香喵'],
+      leaf:     ['又长高一点点喵', '叶子绿油油的喵', '喝饱啦\n还有 {left} 天开花', '你浇的水是甜的喵'],
+      bud:      ['花苞鼓起来啦喵\n还有 {left} 天开花', '花苞一天比一天大喵', '快了快了\n还有 {left} 天就开喵'],
+      back:     '几天没见\n它一口气长高了喵',                          // 隔了几天才浇
+      eve:      '明天就开花啦喵\n记得来看它',
+      bloom:    '开花啦喵！\n这是第 {k} 朵',
+      birthday: '开花啦喵！\n是你最喜欢的紫色',                        // 生日那朵
+      full:     '12 朵都开啦喵！\n这一束满啦',                         // 满一年那朵
+      more:     '再点一下花\n看看你们的花束喵',
+      night:    '花花喝饱了喵\n…快去睡觉啦',                          // 深夜浇水，布丁在睡觉
+      growing:  '还在长呢\n再等 {left} 天就开',                        // 花束里点那朵还没开的
     },
   },
 
@@ -850,6 +898,70 @@ svg{display:block}
 #app.wx-wind .yard-sprig{--sw:10deg;animation-duration:1.4s}
 #app.wx-wind .sky-cloud{animation-duration:16s}
 
+/* ============ 养花 ============ */
+.fl{--fw:clamp(62px,calc(var(--cat-size)*.38),86px);position:absolute;left:calc(var(--sal) + 6px);bottom:calc(var(--sab) + 103px);z-index:2;width:var(--fw);height:calc(var(--fw)*1.6)}
+.fl.is-busy{z-index:3}
+.fl > *{position:absolute;pointer-events:none}
+.fl-art{top:0;left:0;width:100%;height:100%;overflow:visible;transform-origin:50% 97%;transition:transform .25s var(--spring)}
+.fl:active .fl-art{transform:scale(1.05,.95)}
+.fl.is-grow .fl-art{animation:flGrow .8s ease both}
+@keyframes flGrow{0%{transform:scale(1,1)}30%{transform:scale(.95,1.08)}58%{transform:scale(1.04,.96)}80%{transform:scale(.99,1.02)}100%{transform:scale(1,1)}}
+.fl-plant{transform-origin:50px 119px;animation:flSway 5s ease-in-out infinite}
+.fl.is-busy .fl-plant{animation:none}
+@keyframes flSway{0%,50%,100%{transform:rotate(0deg)}25%{transform:rotate(calc(var(--fs,2deg)*-1))}75%{transform:rotate(var(--fs,2deg))}}
+#app.wx-wind .fl-plant{--fs:8deg;animation-duration:2s}
+.fl-badge{display:none;left:50%;bottom:var(--ft,50%);width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--milk);box-shadow:0 4px 10px rgba(49,34,110,.28);place-items:center;animation:flBob 1.8s ease-in-out infinite;transition:opacity .2s ease}
+.fl-badge svg{width:16px;height:16px;fill:#84aef4}
+.fl.is-thirsty .fl-badge,.fl.is-ready .fl-badge,.fl.is-waiting .fl-badge{display:grid}
+.fl.is-waiting .fl-badge svg{fill:var(--pink)}
+.fl.is-busy .fl-badge{opacity:0}
+@keyframes flBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.fl-spark{display:none;width:14px;height:14px;fill:#fff3cf;opacity:0;animation:sparkle 2s ease-in-out infinite}
+.fl-spark.fs1{left:12%;bottom:calc(var(--ft,50%) - 14%)}
+.fl-spark.fs2{right:8%;bottom:calc(var(--ft,50%) - 5%);width:11px;height:11px;animation-delay:-1s}
+.fl.is-ready .fl-spark,.fl.is-waiting .fl-spark,.fl.is-open .fl-spark{display:block}
+.fl.is-busy .fl-spark{display:none}
+.fl-can{left:46%;top:4%;width:76%;opacity:0;transform-origin:60% 60%}
+.fl-can svg{width:100%;height:auto}
+.fl.is-pour .fl-can{animation:flCan 1.9s ease both}
+@keyframes flCan{0%{opacity:0;transform:translate(16px,-12px) rotate(14deg) scale(.7)}16%{opacity:1;transform:none}30%,72%{opacity:1;transform:rotate(-34deg)}86%{opacity:1;transform:none}100%{opacity:0;transform:translate(14px,-10px) rotate(10deg) scale(.8)}}
+.fl-w{top:0;left:0}
+.fl-w i{position:absolute;top:0;left:0;display:block;width:4px;height:9px;margin-left:calc(var(--fw)*var(--x));margin-top:calc(var(--fw)*.46);border-radius:2px 2px 3px 3px;background:linear-gradient(rgba(196,218,255,.5),#8ab3f7);opacity:0}
+.fl.is-pour .fl-w i{animation:flDrop .44s cubic-bezier(.45,0,.9,.7) var(--d) 2 both}
+@keyframes flDrop{0%{opacity:0;transform:translateY(0)}15%,85%{opacity:1}100%{opacity:0;transform:translateY(calc(var(--fw)*.68))}}
+#home.is-enter .fl{animation:riseIn .8s var(--soft) .1s both}
+
+/* ============ 4. 花束 ============ */
+#garden{display:flex;flex-direction:column;padding-top:calc(var(--sat) + 10px);transform:translateY(7%)}
+#garden.is-active{transform:none}
+.g-meta{flex:none;display:flex;align-items:center;justify-content:center;min-height:32px;margin-top:2px;color:#fff;font-size:14px;font-weight:600;letter-spacing:.08em;text-shadow:0 1px 6px rgba(49,34,110,.35)}
+.g-turn{position:absolute;bottom:30px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(67,50,127,.32);transition:transform .25s var(--spring),opacity .2s ease}
+#gPrev{left:calc(var(--sal) + 20px)}
+#gNext{right:calc(var(--sar) + 20px)}
+.g-stage .g-turn svg{position:static;width:22px;height:22px}
+.g-turn:active{transform:scale(.86)}
+.g-turn:disabled{opacity:.3}
+.g-stage{flex:1;min-height:0;position:relative;margin-bottom:-6px}
+.g-stage svg{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible}
+.g-spark{fill:#fff6d6;opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:sparkle 2.6s ease-in-out infinite}
+.gf{cursor:pointer}
+.gf-in{transform-box:fill-box;transform-origin:50% 50%}
+.gf.is-sel .gf-in{animation:gfSel 2.2s ease-in-out infinite}
+@keyframes gfSel{0%,100%{transform:scale(1.03)}50%{transform:scale(1.13)}}
+.gf.is-shake .gf-in{animation:wobble .5s ease}
+.gf.is-pop .gf-in{animation:gfPop .8s var(--spring) var(--d,.5s) both}
+@keyframes gfPop{from{transform:scale(0) rotate(-70deg)}to{transform:none}}
+.g-card{flex:none;position:relative;padding:20px calc(var(--sar) + 26px) calc(var(--sab) + 24px) calc(var(--sal) + 26px);border-radius:30px 30px 0 0;background:var(--floor);box-shadow:0 -10px 30px rgba(49,34,110,.18)}
+.g-head{display:flex;align-items:baseline;justify-content:space-between}
+.g-no{font-size:19px;font-weight:800;color:var(--ink);letter-spacing:.06em}
+.g-date{font-size:13px;font-weight:600;color:var(--ink-soft);letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.g-words{margin-top:10px;min-height:3.2em;font-size:18px;font-weight:700;line-height:1.6;letter-spacing:.04em;color:var(--ink);white-space:pre-line}
+.g-words.is-in{animation:fadeIn .45s ease both}
+.g-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:13px;font-weight:600;color:var(--ink-soft);letter-spacing:.03em}
+.g-water{display:flex;align-items:center}
+.g-water svg{width:15px;height:15px;margin-right:5px;fill:#84aef4}
+.g-tip{color:var(--ink-faint);font-weight:500}
+
 /* 屏幕比较矮的手机：收紧一点 */
 @media (max-height:620px){
   .hero{margin-top:calc(var(--vh)*.8)}
@@ -859,6 +971,10 @@ svg{display:block}
   .yard{--hill-h:calc(var(--sab) + 132px)}
   .pk-title{font-size:17px}
   .intro-ui{padding-top:calc(var(--sat) + 50px)}
+  .fl{bottom:calc(var(--sab) + 93px)}
+  .g-card{padding-top:15px;padding-bottom:calc(var(--sab) + 16px)}
+  .g-words{margin-top:6px;font-size:16.5px}
+  .g-foot{margin-top:8px}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -880,6 +996,7 @@ svg{display:block}
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.8v4.4c0 .6.4 1 1 1h2.6l4 3.3c.6.5 1.4.1 1.4-.7V6.2c0-.8-.8-1.2-1.4-.7l-4 3.3H5c-.6 0-1 .4-1 1z"/><path d="M16.2 9.2c1.3 1.6 1.3 4 0 5.6M18.6 6.8c2.6 3 2.6 7.4 0 10.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.8v4.4c0 .6.4 1 1 1h2.6l4 3.3c.6.5 1.4.1 1.4-.7V6.2c0-.8-.8-1.2-1.4-.7l-4 3.3H5c-.6 0-1 .4-1 1z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2C8.2 7.5 5 11.2 5 15a7 7 0 0014 0C19 11.2 15.8 7.5 12 2z"/></symbol>
 
     <!-- 天气小图标 -->
     <symbol id="w-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 2.8V5M12 19v2.2M2.8 12H5M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M5.5 18.5l1.6-1.6M16.9 7.1l1.6-1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -1123,8 +1240,18 @@ svg{display:block}
 
     <div class="yard" id="yard">
       <div class="hill" aria-hidden="true"></div>
-      <svg class="yard-sprig ys-l" aria-hidden="true"><use href="#sprig"/></svg>
+      <svg class="yard-sprig ys-l" id="sprigL" aria-hidden="true"><use href="#sprig"/></svg>
       <svg class="yard-sprig ys-r" aria-hidden="true"><use href="#sprig"/></svg>
+
+      <!-- 养的那盆冰美人：点一下浇水，浇过了再点就看花束 -->
+      <button class="fl" id="flPot" type="button" hidden>
+        <svg class="fl-art" id="flArt" viewBox="0 0 100 160" aria-hidden="true"></svg>
+        <svg class="fl-spark fs1" aria-hidden="true"><use href="#i-spark"/></svg>
+        <svg class="fl-spark fs2" aria-hidden="true"><use href="#i-spark"/></svg>
+        <span class="fl-w" aria-hidden="true"><i style="--x:.50;--d:.58s"></i><i style="--x:.42;--d:.66s"></i><i style="--x:.56;--d:.72s"></i><i style="--x:.46;--d:.80s"></i><i style="--x:.60;--d:.86s"></i><i style="--x:.39;--d:.92s"></i><i style="--x:.52;--d:.97s"></i></span>
+        <span class="fl-can" id="flCan" aria-hidden="true"></span>
+        <span class="fl-badge" id="flBadge" aria-hidden="true"></span>
+      </button>
 
       <div class="cat-wrap" id="catWrap">
         <div class="bubble" id="bubble" aria-live="polite"></div>
@@ -1178,6 +1305,25 @@ svg{display:block}
         <span id="drawerCount"></span>
       </div>
       <div class="grid-scroll" id="gridScroll"><div class="grid" id="grid"></div></div>
+    </div>
+  </section>
+
+  <!-- ============ 4. 花束 ============ -->
+  <section class="screen" id="garden" aria-label="我们的花束">
+    <div class="n-top">
+      <button class="icon-btn" id="gBack" type="button" aria-label="回到首页"><svg><use href="#i-back"/></svg></button>
+      <h2 class="n-title" id="gTitle">我们的花束</h2>
+    </div>
+    <p class="g-meta" id="gMeta"></p>
+    <div class="g-stage">
+      <svg id="gArt" viewBox="0 0 320 360" preserveAspectRatio="xMidYMax meet" role="group" aria-label="花束"></svg>
+      <button class="g-turn" id="gPrev" type="button" aria-label="上一束" hidden><svg><use href="#i-back"/></svg></button>
+      <button class="g-turn" id="gNext" type="button" aria-label="下一束" hidden><svg><use href="#i-next"/></svg></button>
+    </div>
+    <div class="g-card">
+      <div class="g-head"><span class="g-no" id="gNo"></span><span class="g-date" id="gDate"></span></div>
+      <p class="g-words" id="gWords" aria-live="polite"></p>
+      <div class="g-foot"><span class="g-water"><svg aria-hidden="true"><use href="#i-drop"/></svg><span id="gWater"></span></span><span class="g-tip" id="gTip">点别的花也能看</span></div>
     </div>
   </section>
 
@@ -1465,6 +1611,16 @@ var Sound = (function () {
       sparkle(0.3, 6, 0.03);
     },
     sparkle: function () { sparkle(0, 5, 0.035); },
+    /* 浇水：滴滴答答 */
+    water: function () {
+      noise({ f: 3400, f2: 2300, q: 0.7, a: 0.12, dur: 0.95, vol: 0.022, t: 0.5 });
+      for (var i = 0; i < 11; i++) { var f = 760 + Math.random() * 820; tone({ f: f, f2: f * 1.6, glide: 0.05, dur: 0.07, vol: 0.05, t: 0.58 + i * 0.075 + Math.random() * 0.04 }); }
+    },
+    /* 长高：一小段往上走的音 */
+    grow: function () {
+      [523.25, 659.25, 783.99].forEach(function (f, i) { tone({ f: f, f2: f * 1.03, t: i * 0.085, dur: 0.34, vol: 0.065 }); });
+      sparkle(0.28, 3, 0.026);
+    },
     /* 布丁"喵" */
     meow: function (k) {
       var c = ensure(); if (!c) return;
@@ -1660,7 +1816,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') popL
 /* ================= 界面切换 ================= */
 var current = null;
 function show(name) {
-  ['intro', 'home', 'notes'].forEach(function (n) { $('#' + n).classList.toggle('is-active', n === name); });
+  ['intro', 'home', 'notes', 'garden'].forEach(function (n) { $('#' + n).classList.toggle('is-active', n === name); });
   current = name;
   app.classList.toggle('in-intro', name === 'intro');
   if (Fest) Fest.sync();
@@ -1935,6 +2091,7 @@ function renderHome() {
   [cat, eggCatEl].forEach(function (c) { if (c) { c.classList.toggle('is-santa', santa); c.classList.toggle('is-redbow', red); } });
   $('#catWrap').classList.toggle('has-hat', bd || santa);
   if (Weather) Weather.paint();                                 // 天气：右上角温度、天上下雨下雪、冷了围围巾
+  if (Garden) Garden.paint();                                   // 养的那盆花
 }
 
 function renderCount(n) {
@@ -2019,6 +2176,7 @@ function enterHome(fresh) {
   home.notePrompt = normal && st.hasToday && !isRead(st.idx);   // 有没拆的纸条：过一会儿提醒她
   home.wxMild = normal;                                          // "有点凉""天气真好"这种，平常日子才说
   home.wxDone = false;
+  home.flDone = false;                                           // 这次有没有提醒过浇花
   if (catState.sleeping) say(C.cat.sleep, false);
   else if (home.birthday) say(C.cat.birthday || C.cat.anniversary, false);
   else if (home.fest && home.fest.cat) say(home.fest.cat, false);
@@ -2042,7 +2200,7 @@ function enterHome(fresh) {
   }
 }
 
-/* 进首页之后，布丁隔一会儿再说一句：先说还没说过的天气，再提醒拆纸条 */
+/* 进首页之后，布丁隔一会儿再说一句：先说还没说过的天气，再提醒开花、拆纸条、浇花（一次只提醒一样） */
 function followUp() {
   home.bubbleTimer = 0;
   if (current !== 'home' || catState.sleeping) return;
@@ -2050,11 +2208,18 @@ function followUp() {
     var w = Weather.next(Clock.now().getHours(), home.wxMild);
     if (w) { home.wxDone = true; say(w); home.bubbleTimer = setTimeout(followUp, 4200); return; }
   }
+  var fl = home.flDone ? '' : Garden.prompt(home.wxMild, home.notePrompt);
+  if (fl) { home.flDone = true; home.notePrompt = false; say(fl); return; }
   if (home.notePrompt) {
     home.notePrompt = false;
     var st = noteInfo();
     if (st.hasToday && !isRead(st.idx)) say(C.cat.newNote);
   }
+}
+/* 看完小纸条回到首页：布丁接着说还没说的（天气、给花浇水） */
+function backFromNotes() {
+  clearTimeout(home.bubbleTimer); home.bubbleTimer = 0; home.notePrompt = false;
+  if (!catState.sleeping) home.bubbleTimer = setTimeout(followUp, 900);
 }
 /* 天气晚到了一会儿：首页正闲着的话，布丁补一句 */
 function wxArrived() {
@@ -2248,7 +2413,7 @@ function openNotes() {
     renderNotes();
     show('notes');
     scrollGridToToday();
-    pushLayer(function () { show('home'); renderPocket(); fitHome(); });
+    pushLayer(function () { show('home'); renderPocket(); fitHome(); backFromNotes(); });
     setTimeout(function () { pocket.classList.remove('is-pull'); }, 500);
   }, 240);
 }
@@ -2919,6 +3084,394 @@ var Weather = (function () {
 })();
 window.__gift.wx = Weather;
 
+/* ================= 养花：一束冰美人 =================
+   每天浇一次水就长高一点；每满一个月那天浇水，花就开，收进花束。
+   长多高只看"最近一次浇水是哪天"，所以漏几天不会枯，下次浇水一口气补上；
+   开没开只看日期，所以就算手机里的记录没了，开过的花也还在。 */
+var Garden = (function () {
+  var F = C.flower || {}, T = F.lines || {}, ON = !!C.flower && F.on !== false, DOZEN = 12;
+  var pot = $('#flPot'), art = $('#flArt'), badge = $('#flBadge'), gArt = $('#gArt');
+  var sim = D.parse(Q.get('date')) != null;             // 网址带 ?date= 是在预览：浇水不会记下来
+  var busy = false, raf = 0, page = 0, sel = 0, reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  /* —— 画花：全部现场用 SVG 画，长到哪一步都能画 —— */
+  var L = '#6b5a8e';
+  var TINT = {
+    white:  { a: '#fffdf8', b: '#f6f0ff', line: '#c7b6ee', mid: '#f9c6dc', bud: '#fffdf8' },
+    purple: { a: '#dfd1fd', b: '#c9b6f6', line: '#967dda', mid: '#a88bea', bud: '#d9c9fb' },
+    pink:   { a: '#ffe6ee', b: '#fbcfdd', line: '#e294b0', mid: '#ef8fb1', bud: '#ffdfe9' }
+  };
+  var PETAL = 'M0 0C12-12 13-32 0-47-13-32-12-12 0 0z', STRIPE = 'M0-3C4-11 4.5-22 0-31-4.5-22-4-11 0-3z';
+  function f1(x) { return (Math.round(x * 100) / 100).toString(); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+  function mix(c1, c2, t) {
+    function p(c, i) { return parseInt(c.substr(1 + i * 2, 2), 16); }
+    var s = '#';
+    for (var i = 0; i < 3; i++) { var v = Math.round(lerp(p(c1, i), p(c2, i), clamp(t, 0, 1))).toString(16); s += v.length < 2 ? '0' + v : v; }
+    return s;
+  }
+  /* 一朵冰美人，原点在花心。o 开了多少（0 是花苞、1 全开），green 花苞还有多绿 */
+  function head(o, tint, green) {
+    var c = TINT[tint] || TINT.white, g = green || 0, e = smooth(o);
+    var a = mix(c.bud, '#b4d6a4', g), b = mix(c.b, '#a5cb95', g), line = mix(c.line, '#86b07c', g);
+    if (o > 0) { a = mix(a, c.a, e); }
+    function pt(d, ang, sc, fill, extra) { return '<path d="' + d + '" transform="rotate(' + f1(ang) + ')' + (sc === 1 ? '' : ' scale(' + f1(sc) + ')') + '" fill="' + fill + '"' + (extra || '') + '/>'; }
+    var st = ' stroke="' + line + '" stroke-width="1.5" stroke-linejoin="round"', html = '';
+    if (e > 0.02) html += pt(PETAL, 180, e, b, st);                                  // 后面三片
+    html += pt(PETAL, lerp(13, 60, e), lerp(0.9, 1, e), b, st) + pt(PETAL, lerp(-13, -60, e), lerp(0.9, 1, e), b, st);
+    html += pt(PETAL, lerp(6, 120, e), lerp(0.95, 1, e), a, st) + pt(PETAL, lerp(-6, -120, e), lerp(0.95, 1, e), a, st) + pt(PETAL, 0, 1, a, st);   // 前面三片
+    var so = lerp(0.55 * (1 - g), 0.85, e);
+    if (so > 0.03) {
+      html += pt(STRIPE, 0, 1, c.mid, ' opacity="' + f1(so) + '"');
+      if (e > 0.3) html += pt(STRIPE, 120 * e, 1, c.mid, ' opacity="' + f1(0.85 * (e - 0.3) / 0.7) + '"') + pt(STRIPE, -120 * e, 1, c.mid, ' opacity="' + f1(0.85 * (e - 0.3) / 0.7) + '"');
+    }
+    if (o > 0.55) {                                                                  // 花蕊
+      html += '<g transform="scale(' + f1((o - 0.55) / 0.45) + ')"><path d="M0 0L13 7.5M0 0L0 15M0 0L-13 7.5M0 0L-13-7.5M0 0L0-15M0 0L13-7.5" stroke="#a9c98f" stroke-width="1.7" stroke-linecap="round" fill="none"/><g fill="#cf8f55">' +
+        '<ellipse cx="13" cy="7.5" rx="2.8" ry="1.8" transform="rotate(30 13 7.5)"/><ellipse cx="0" cy="15" rx="1.8" ry="2.8"/><ellipse cx="-13" cy="7.5" rx="2.8" ry="1.8" transform="rotate(-30 -13 7.5)"/>' +
+        '<ellipse cx="-13" cy="-7.5" rx="2.8" ry="1.8" transform="rotate(30 -13 -7.5)"/><ellipse cx="0" cy="-15" rx="1.8" ry="2.8"/><ellipse cx="13" cy="-7.5" rx="2.8" ry="1.8" transform="rotate(-30 13 -7.5)"/></g><circle r="3.6" fill="#dcecb0"/></g>';
+    }
+    return html;
+  }
+  function leaf(x, y, len, ang, side, color) {        // 一片叶子：从 (x,y) 往外长 len 那么长，ang 是往上翘的角度
+    return '<path d="M0 0C.26-.24 .7-.25 1-.04 .68 .1 .28 .13 0 0z" transform="translate(' + f1(x) + ' ' + f1(y) + ') scale(' + (side < 0 ? '-' : '') + f1(len) + ' ' + f1(len) + ') rotate(' + f1(-ang) + ')" fill="' + color + '"/>';
+  }
+  var LEAVES = [[5, -1, 31, .03, 20, '#98c490'], [11, 1, 32, .09, 24, '#a8cf9f'], [21, -1, 29, .18, 32, '#a8cf9f'], [30, 1, 26, .28, 36, '#98c490'], [40, -1, 21, .4, 42, '#98c490'], [49, 1, 17, .52, 46, '#a8cf9f']];
+  /* 盆里那棵：p 长了多少（0 刚种下、1 花苞鼓到最大），o 花开了多少。画布 100×160，盆在最下面 */
+  function plant(p, o, tint, wet) {
+    var H = 8 + 64 * Math.pow(clamp(p, 0, 1), 0.85), by = 119, ty = by - H, tx = 50 + 3 * Math.sin(p * Math.PI);
+    var c1x = 50 - 4 * p, c2x = 50 + 5 * p, c1y = by - H * .35, c2y = by - H * .7;
+    function at(h) {                                                                  // 茎上高度 h 的那一点
+      var t = clamp(h / H, 0, 1), u = 1 - t;
+      return [u * u * u * 50 + 3 * u * u * t * c1x + 3 * u * t * t * c2x + t * t * t * tx, u * u * u * by + 3 * u * u * t * c1y + 3 * u * t * t * c2y + t * t * t * ty];
+    }
+    var html = '<path d="M50 ' + by + 'C' + f1(c1x) + ' ' + f1(c1y) + ' ' + f1(c2x) + ' ' + f1(c2y) + ' ' + f1(tx) + ' ' + f1(ty) + '" fill="none" stroke="#8fb88a" stroke-width="' + f1(lerp(2.6, 4, p)) + '" stroke-linecap="round"/>';
+    LEAVES.forEach(function (l) {
+      var g = smooth((p - l[3]) / .24);
+      if (g <= 0 || H < l[0]) return;
+      var q = at(l[0]);
+      html += leaf(q[0], q[1], l[2] * g, l[4] + (1 - g) * 40, l[1], l[5]);
+    });
+    var tl = p < .15 ? lerp(5, 14, p / .15) : p < .42 ? 14 : lerp(14, 9, (p - .42) / .3);   // 顶上两片嫩叶
+    tl = Math.max(tl, 8 * (p >= .42 ? 1 : 0));
+    html += leaf(tx, ty + 1, tl, 38, 1, '#b3d9a6') + leaf(tx, ty + 1, tl, 38, -1, '#a8cf9f');
+    if (p > .42 || o > 0) {
+      var q = clamp((p - .42) / .58, 0, 1), sc = lerp(lerp(.16, .6, q), .74, smooth(o));
+      html += '<g class="fl-head" transform="translate(' + f1(tx) + ' ' + f1(ty) + ') rotate(' + f1(lerp(lerp(14, 6, q), 0, o)) + ') scale(' + f1(sc) + ')">' + head(o, tint, 1 - smooth((q - .2) / .62)) + '</g>';
+    }
+    return '<ellipse cx="50" cy="155.5" rx="25" ry="3.6" fill="#5d47b0" opacity=".16"/>' +
+      '<path d="M29 124L33.6 150.5Q34.6 156 40.2 156H59.8Q65.4 156 66.4 150.5L71 124Z" fill="#a994ec" stroke="' + L + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<path d="M36.5 131L39 147" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>' +
+      '<use href="#i-paw" x="43.5" y="133.5" width="15" height="15" fill="#fffdf8"/>' +
+      '<ellipse cx="50" cy="121" rx="25.5" ry="6.4" fill="#c5b5f4" stroke="' + L + '" stroke-width="2.6"/>' +
+      '<ellipse cx="50" cy="120.6" rx="19.5" ry="3.7" fill="' + (wet ? '#6d5146' : '#957062') + '"/>' +
+      '<g class="fl-plant">' + html + '</g>';
+  }
+  var CAN = '<svg viewBox="0 0 80 62" aria-hidden="true"><path d="M52 22C74 12 78 48 55 47" fill="none" stroke="' + L + '" stroke-width="8.6" stroke-linecap="round"/><path d="M52 22C74 12 78 48 55 47" fill="none" stroke="#f7bccd" stroke-width="3.6" stroke-linecap="round"/>' +
+    '<path d="M25 45L10 21l6.5-3.6L29 34z" fill="#f4a3bd" stroke="' + L + '" stroke-width="2.6" stroke-linejoin="round"/><rect x="3" y="12.5" width="17" height="7.4" rx="3.7" transform="rotate(-30 11.5 16.2)" fill="#fbd7e2" stroke="' + L + '" stroke-width="2.4"/>' +
+    '<path d="M24 23.5L22 50Q22 57 29 57H53Q60 57 60 50L58 23.5Z" fill="#f4a3bd" stroke="' + L + '" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="41" cy="23.5" rx="17" ry="4.4" fill="#e58aa8" stroke="' + L + '" stroke-width="2.6"/>' +
+    '<path d="M28.5 32L27.6 45" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/><use href="#i-heart" x="35" y="34" width="14" height="14" fill="#fffdf8"/></svg>';
+  /* 花束：12 个位置，按开花的顺序排（第 1 朵在中间，慢慢向两边开满）。画布 320×360 */
+  var SPOTS = [[160, 104], [114, 140], [206, 140], [160, 180], [122, 68], [198, 68], [76, 104], [244, 104], [92, 180], [228, 180], [52, 146], [268, 146]];
+  var SPOT_ROT = [4, -14, 16, -6, -18, 20, -30, 28, -40, 38, -52, 50];
+  function bouquet(list) {                             // list：12 项，{ o: 开了没, tint, grow: 正在长的那朵长到哪了, id, label }
+    var html = '', i, a;
+    function stem(x) { return '<path d="M' + (160 + (x - 160) * .14) + ' 288C' + (160 + (x - 160) * .1) + ' 306 ' + (160 + (x - 160) * .3) + ' 330 ' + (160 + (x - 160) * .42) + ' 362" fill="none" stroke="#8fb88a" stroke-width="5" stroke-linecap="round"/>'; }
+    // 包装纸后面那层
+    html += '<g stroke="#b7a4ee" stroke-width="1.6" stroke-linejoin="round"><path d="M160 298L24 158Q20 152 26 147L58 118 64 74Q65 66 73 69L112 82 152 40Q160 33 168 40L208 82 247 69Q255 66 256 74L262 118 294 147Q300 152 296 158Z" fill="#dccffa"/>' +
+      '<path d="M160 298L44 150 92 96 160 66 228 96 276 150Z" fill="#e9e0fd"/></g>';
+    // 叶子和满天星
+    for (i = 0; i < 13; i++) {
+      a = -72 + i * 12; var len = [152, 134, 146, 128, 138, 126, 122][Math.abs(i - 6)];
+      html += '<path d="M0 0C-13-' + f1(len * .4) + ' -9-' + f1(len * .8) + ' 0-' + f1(len) + ' 9-' + f1(len * .8) + ' 13-' + f1(len * .4) + ' 0 0z" transform="translate(160 206) rotate(' + a + ')" fill="' + ['#a8cf9f', '#98c490', '#b9dcae'][i % 3] + '"/>';
+    }
+    [[96, 88], [222, 90], [160, 58], [60, 126], [260, 126], [140, 112], [182, 116], [136, 164], [186, 162], [72, 166], [248, 168], [118, 196], [204, 200]].forEach(function (p, j) {
+      html += '<g transform="translate(' + p[0] + ' ' + p[1] + ') rotate(' + (j * 47 % 360) + ')" fill="#fffdf8" stroke="#d5c8f4" stroke-width=".7"><circle r="3.1"/><circle cx="8" cy="-4" r="2.5"/><circle cx="-6" cy="-7" r="2.3"/><circle cx="3" cy="8" r="2.6"/><circle cx="-8" cy="4" r="2"/></g>';
+    });
+    function flower(i) {
+      var f = list[i], x = SPOTS[i][0], y = SPOTS[i][1], open = f && f.o > 0, g = f && f.grow != null ? f.grow : 0;
+      var out = Math.atan2(x - 160, 262 - y) * 180 / Math.PI;                       // 花苞朝外长
+      var h = '<g class="gf' + (open ? ' is-open' : '') + '" data-i="' + i + '" transform="translate(' + x + ' ' + y + ')">';
+      if (open) h += '<circle r="33" fill="#fff" fill-opacity="0"/><g class="gf-in"><g transform="rotate(' + SPOT_ROT[i] + ') scale(.82)">' + head(1, f.tint, 0) + '</g></g>';
+      else h += '<circle r="24" fill="#fff" fill-opacity="0"/><g class="gf-in"><g transform="translate(' + f1(-Math.sin(out * Math.PI / 180) * 12) + ' ' + f1(Math.cos(out * Math.PI / 180) * 12) + ') rotate(' + f1(out) + ') scale(' + f1(lerp(.42, .62, g)) + ')"><path d="M0 0L0 22" stroke="#8fb88a" stroke-width="6" stroke-linecap="round"/>' + head(0, f && f.grow != null ? f.tint : 'white', 1 - g * .95) + '</g></g>';
+      return h + '</g>';
+    }
+    var front = [8, 9].filter(function (i) { return list[i] && list[i].o > 0; });
+    [4, 5, 6, 0, 7, 10, 1, 2, 11, 8, 9, 3].forEach(function (i) { if (front.indexOf(i) < 0) html += flower(i); });   // 后面的先画
+    // 包装纸前面两片、丝带
+    html += '<g class="g-stems">' + [118, 138, 156, 170, 188, 206].map(stem).join('') + '</g>' +
+      '<g stroke="#a996e8" stroke-width="1.6" stroke-linejoin="round"><path d="M28 164Q24 158 31 160L118 206Q176 236 184 292L180 304H142Z" fill="#cbbbf5"/><path d="M292 164Q296 158 289 160L202 206Q150 234 138 290L140 304H178Z" fill="#bca9f1"/></g>' +
+      '<path d="M66 192L148 296M96 204L152 296M254 192L172 296M224 204L168 296" stroke="#fff" stroke-opacity=".35" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<g stroke="' + L + '" stroke-width="2.4" stroke-linejoin="round"><path d="M154 298C140 312 134 330 128 348L142 342 148 352C152 334 158 316 163 302Z" fill="#ef98b4"/><path d="M166 298C180 312 186 330 192 348L178 342 172 352C168 334 162 316 157 302Z" fill="#ef98b4"/>' +
+      '<rect x="138" y="288" width="44" height="15" rx="6" fill="#f4a3bd"/>' +
+      '<path d="M158 295C142 278 116 274 112 288 109 302 136 310 158 297Z" fill="#f7b6c8"/><path d="M162 295C178 278 204 274 208 288 211 302 184 310 162 297Z" fill="#f7b6c8"/><rect x="151.5" y="286" width="17" height="19" rx="7" fill="#f4a3bd"/></g>' +
+      '<path d="M121 288q10-5 20 2M199 288q-10-5-20 2" fill="none" stroke="#e58aa8" stroke-width="2.2" stroke-linecap="round"/>';
+    [[30, 74, 18, 0], [284, 58, 15, -.9], [104, 14, 13, -1.6], [220, 4, 17, -.5]].forEach(function (q) {
+      html += '<use class="g-spark" href="#i-spark" x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[2] + '" style="animation-delay:' + q[3] + 's"/>';
+    });
+    front.forEach(function (i) { html += flower(i); });                             // 开了的第 9、10 朵从纸边上探出来
+    return html;
+  }
+  /* —— 日子：第 k 朵在满 k 个月那天开 —— */
+  function bloomOn(k) {
+    var m0 = S0.y * 12 + S0.m - 1 + k, y = Math.floor(m0 / 12), m = m0 % 12 + 1;
+    return D.serial(y, m, Math.min(S0.d, D.daysInMonth(y, m)));                      // 31 号在一起的话，小月按月底算
+  }
+  function countAt(n) {                                   // 到 n 这天为止该开过几朵
+    var o = D.ymd(n), k = (o.y - S0.y) * 12 + o.m - S0.m;
+    while (k > 0 && bloomOn(k) > n) k--;
+    return Math.max(0, k);
+  }
+  function tintOf(k) { return birthdayOn(bloomOn(k)) ? 'purple' : k % DOZEN === 0 ? 'pink' : 'white'; }
+
+  /* —— 记录：last 最近一次浇水那天、n 每朵浇过几次、seen 她看着开的到第几朵、from 从第几朵开始是她自己浇的、
+        put 花束里已经摆好到第几朵、peek 有没有打开过花束、hi 布丁介绍过这盆花没有 —— */
+  var st = (function () {
+    var s = Store.get('flower', null), out = { last: 0, n: {}, seen: -1, from: 0, put: 0, peek: 0, hi: 0 };
+    function int(v, d) { return typeof v === 'number' && isFinite(v) && v >= 0 ? Math.floor(v) : d; }
+    if (!s || typeof s !== 'object' || Array.isArray(s)) return out;
+    out.last = int(s.last, 0); out.seen = int(s.seen, -1); out.from = int(s.from, 0); out.put = int(s.put, 0); out.peek = int(s.peek, 0); out.hi = int(s.hi, 0);
+    if (s.n && typeof s.n === 'object') Object.keys(s.n).forEach(function (k) { if (+k > 0 && int(s.n[k], 0) > 0) out.n[+k] = int(s.n[k], 0); });
+    return out;
+  })();
+  function save() { if (!sim) Store.set('flower', st); }
+  function live() { return ON && today() >= START; }
+  function opened() { return clamp(st.seen, 0, countAt(today())); }                  // 花束里有几朵
+
+  /* 现在是什么情况。mode：thirsty 还没浇 / done 浇过了 / ready 今天开、等浇水 / open 今天开了 / waiting 前几天开的、她还没来看 */
+  function look() {
+    var n = today(), c = countAt(n), seen = opened(), s = {};
+    if (seen < c) { s.mode = bloomOn(c) === n ? 'ready' : 'waiting'; s.k = c; }
+    else if (c > 0 && bloomOn(c) === n) { s.mode = 'open'; s.k = c; }
+    else { s.mode = st.last >= n ? 'done' : 'thirsty'; s.k = c + 1; }
+    s.prev = s.k > 1 ? bloomOn(s.k - 1) : START; s.next = bloomOn(s.k); s.left = s.next - n;
+    s.tint = tintOf(s.k);
+    s.o = s.mode === 'open' || s.mode === 'waiting' ? 1 : 0;
+    s.p = s.o ? 1 : st.last > s.prev ? clamp((st.last - s.prev) / (s.next - s.prev), 0, 1) : 0;
+    return s;
+  }
+  function fill(t, s) {
+    var v = { left: s.left, k: s.k, d: D.ymd(s.next).d };
+    return String(t || '').replace(/\{(left|k|d)\}/g, function (m, x) { return v[x]; });
+  }
+
+  /* —— 画那盆花 —— */
+  function top(p, o) {                                    // 最高的地方离盆底多远（占整幅画的比例）
+    var H = 8 + 64 * Math.pow(p, .85), q = clamp((p - .42) / .58, 0, 1);
+    return (41 + H + (o ? 35 * smooth(o) + 28 * (1 - smooth(o)) : p > .42 ? 47 * lerp(.16, .6, q) : 7)) / 160;
+  }
+  function draw(p, o, tint, wet) { art.innerHTML = plant(p, o, tint, wet); }
+  function paint() {
+    var on = live();
+    pot.hidden = !on; $('#sprigL').style.display = on ? 'none' : '';
+    if (!on || busy) return;
+    var s = look();
+    draw(s.p, s.o, s.tint, st.last >= today());
+    ['thirsty', 'done', 'ready', 'open', 'waiting'].forEach(function (m) { pot.classList.toggle('is-' + m, s.mode === m); });
+    badge.innerHTML = '<svg><use href="#i-' + (s.mode === 'waiting' ? 'heart' : 'drop') + '"/></svg>';
+    pot.style.setProperty('--ft', (top(s.p, s.o) * 100 + 2).toFixed(1) + '%');
+    pot.setAttribute('aria-label', s.mode === 'thirsty' ? '给冰美人浇水' : s.mode === 'ready' ? '给冰美人浇水，今天开花' : s.mode === 'waiting' ? '收下 ' + fill('{d}', s) + ' 号开的花' : '看看我们的花束');
+  }
+  function run(ms, step, done) {                          // 一小段动画：step 从 0 到 1
+    if (reduce) { step(1); done(); return; }
+    var t0 = -1;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(function frame(t) {
+      if (t0 < 0) t0 = t;
+      var x = clamp((t - t0) / ms, 0, 1);
+      step(x);
+      if (x < 1) raf = requestAnimationFrame(frame); else done();
+    });
+  }
+  function awake() { return current === 'home' && !catState.sleeping; }
+
+  /* —— 点一下花 —— */
+  function tap() {
+    if (busy || !live()) return;
+    var s = look();
+    if (s.mode === 'thirsty' || s.mode === 'ready') water(s);
+    else if (s.mode === 'waiting') take(s);
+    else open();
+  }
+  function water(s) {
+    var n = today(), to = clamp((n - s.prev) / (s.next - s.prev), 0, 1), bloom = s.mode === 'ready';
+    var gap = st.last ? n - st.last : 0, line;
+    st.last = n; st.n[s.k] = (st.n[s.k] || 0) + 1;         // 先记下来：动画没放完就关掉也算浇过
+    if (bloom) st.seen = s.k;
+    save();
+    busy = true; home.flDone = true;
+    clearTimeout(home.bubbleTimer); home.bubbleTimer = 0;
+    pot.classList.add('is-busy');
+    if (bloom) line = s.tint === 'purple' ? T.birthday || T.bloom : s.k % DOZEN === 0 ? T.full || T.bloom : T.bloom;
+    else if (s.left === 1) line = T.eve;
+    else if (gap >= 4 && T.back) line = T.back;
+    else { var part = to < .2 ? 'sprout' : to < .45 ? 'leaf' : 'bud'; line = pickFresh('fl-' + part, [].concat(T[part] || [])); }
+    if (catState.sleeping) line = T.night || line;
+    line = fill(line, s);
+
+    function done() {
+      busy = false;
+      pot.classList.remove('is-busy', 'is-grow', 'is-pour');
+      paint();
+      if (current !== 'home') return;
+      if (line) say(line);
+      if (!awake()) return;
+      var info = noteInfo();
+      if (bloom || !st.peek) home.bubbleTimer = setTimeout(function () { home.bubbleTimer = 0; if (awake() && T.more) say(T.more); }, 4800);
+      else if (home.wxMild && info.hasToday && !isRead(info.idx)) { home.notePrompt = true; home.bubbleTimer = setTimeout(followUp, 5200); }
+    }
+    function openUp() {                                    // 开花
+      Sound.play('chime'); vibrate([12, 60, 24]);
+      run(1300, function (x) { draw(1, x, s.tint, true); }, function () {
+        burst(pot, { n: 18, ay: 1 - top(1, 0) + .12, spread: 120, arc: 5.5, size: 18, stagger: 260, kinds: ['heart', 'spark'], colors: s.tint === 'purple' ? ['#cfc2f5', '#ffffff', '#f4a3bd'] : ['#f4a3bd', '#fbd7e2', '#ffffff', '#ffe08f'] });
+        if (awake()) { catJump(); catHappy(2200); }
+        done();
+      });
+    }
+    function grow() {
+      pot.classList.remove('is-grow'); reflow(pot); pot.classList.add('is-grow');
+      if (!bloom || to - s.p > .1) Sound.play('grow');
+      run(500 + 900 * (to - s.p), function (x) { draw(lerp(s.p, to, 1 - Math.pow(1 - x, 2.4)), 0, s.tint, true); }, function () {
+        if (bloom) { openUp(); return; }
+        burst(pot, { n: 6, ay: 1 - top(to, 0), spread: 46, size: 13, kinds: ['spark'], colors: ['#ffffff', '#fff3cf', '#cfe6c4'] });
+        if (awake()) catHappy(1200);
+        done();
+      });
+    }
+    vibrate(8); Sound.play('water');
+    if (reduce) { grow(); return; }
+    pot.classList.add('is-pour');
+    setTimeout(function () { draw(s.p, 0, s.tint, true); }, 850);                    // 土湿了
+    setTimeout(grow, 1250);
+    setTimeout(function () { pot.classList.remove('is-pour'); }, 1950);
+  }
+  function take(s) {                                      // 她没赶上开花那天：花一直开着等她，点一下收进花束
+    st.seen = s.k; save();
+    busy = true; home.flDone = true;
+    clearTimeout(home.bubbleTimer); home.bubbleTimer = 0;
+    pot.classList.add('is-busy');
+    Sound.play('sparkle'); vibrate(8);
+    burst(pot, { n: 12, ay: 1 - top(1, 1) + .2, spread: 90, arc: 4.5, size: 18, kinds: ['heart', 'spark'] });
+    if (awake()) { catHappy(1200); say(fill(T.waiting, s)); }
+    setTimeout(function () { busy = false; pot.classList.remove('is-busy'); open(); }, 1000);
+  }
+
+  /* —— 布丁要不要提醒浇花（normal：平常日子；hasNote：还有纸条没拆，先让她拆纸条） —— */
+  function prompt(normal, hasNote) {
+    if (!live() || busy) return '';
+    var s = look();
+    if (s.mode === 'waiting') return fill(T.waiting, s);
+    if (s.mode !== 'thirsty' && s.mode !== 'ready') return '';
+    if (!st.last) {                                       // 还没浇过：第一次一定介绍一下，以后有纸条没拆就先不说
+      if (hasNote && st.hi) return '';
+      if (T.hello) { st.hi = 1; save(); }
+      return T.hello || '';
+    }
+    if (s.mode === 'ready') return fill(T.ready, s);
+    if (!normal || hasNote) return '';
+    if (today() === s.prev + 1 && T.newOne) return T.newOne;
+    return pickFresh('fl-ask', [].concat(T.thirsty || []));
+  }
+
+  /* —— 花束 —— */
+  function open() {
+    if (current !== 'home') { paint(); return; }
+    var c = opened(), from = Math.min(st.put, c);
+    clearTimeout(home.bubbleTimer); home.bubbleTimer = 0; home.flDone = true;
+    Sound.play('pop');
+    page = Math.max(0, Math.ceil(c / DOZEN) - 1);
+    render(from);
+    if (!st.peek || st.put !== c) { st.peek = 1; st.put = c; save(); }
+    show('garden');
+    pushLayer(function () {
+      show('home'); fitHome(); paint();
+      var info = noteInfo();
+      home.notePrompt = home.wxMild && info.hasToday && !isRead(info.idx);
+      clearTimeout(home.bubbleTimer); home.bubbleTimer = awake() ? setTimeout(followUp, 900) : 0;
+    });
+  }
+  function render(from) {                                 // from：第几朵之后是新开的，要蹦出来
+    var c = opened(), s = look(), base = page * DOZEN, pages = Math.max(1, Math.ceil(c / DOZEN)), here = clamp(c - base, 0, DOZEN), list = [], i, k, news = 0;
+    for (i = 0; i < DOZEN; i++) {
+      k = base + i + 1;
+      list.push(k <= c ? { o: 1, tint: tintOf(k) } : k === s.k && !s.o ? { o: 0, tint: s.tint, grow: s.p } : { o: 0 });
+    }
+    gArt.innerHTML = bouquet(list);
+    $$('.gf', gArt).forEach(function (g) {
+      var k = base + (+g.getAttribute('data-i')) + 1;
+      g.setAttribute('data-k', k); g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0');
+      g.setAttribute('aria-label', '第 ' + k + ' 朵，' + D.text(bloomOn(k)) + (k <= c ? '开的' : '开花'));
+      if (k <= c && k > from) { g.classList.add('is-pop'); g.style.setProperty('--d', (0.45 + (k - Math.max(from, base) - 1) * 0.14).toFixed(2) + 's'); news++; }
+    });
+    if (news) {
+      setTimeout(function () { if (current === 'garden') Sound.play('sparkle'); }, 520);
+      setTimeout(function () { $$('.is-pop', gArt).forEach(function (g) { g.classList.remove('is-pop'); }); }, 1400 + news * 140);
+    }
+    $('#gTitle').textContent = pages > 1 ? '第 ' + (page + 1) + ' 束花' : '我们的花束';
+    $('#gMeta').textContent = here >= DOZEN ? '12 朵都开满啦' : here ? '开了 ' + here + ' 朵，还有 ' + (DOZEN - here) + ' 朵在路上' : '第一朵还在长';
+    $('#gPrev').hidden = $('#gNext').hidden = pages < 2;
+    $('#gPrev').disabled = page === 0; $('#gNext').disabled = page >= pages - 1;
+    $('#gTip').hidden = here < 2;
+    select(here ? base + here : s.k);
+  }
+  function select(k) {
+    var c = opened(), s = look(), o = D.ymd(bloomOn(k)), times = st.n[k] || 0, W = F.words || [], later = [].concat(F.later || []), text = '', by;
+    sel = k;
+    $$('.gf', gArt).forEach(function (g) { g.classList.toggle('is-sel', +g.getAttribute('data-k') === k); });
+    if (k <= c) {
+      text = W[k - 1] || (later.length ? later[Math.max(0, k - W.length - 1) % later.length] : '');
+      by = times ? '你浇了 ' + times + ' 次水' : k < st.from ? '他替你浇开的' : '它自己悄悄开的';
+    } else {
+      text = fill(T.growing, s);
+      by = times ? '你浇了 ' + times + ' 次水' : '等你来浇水';
+    }
+    $('#gNo').textContent = '第 ' + k + ' 朵';
+    $('#gDate').textContent = o.y + ' 年 ' + o.m + ' 月 ' + o.d + ' 日';
+    var w = $('#gWords'); w.textContent = text;
+    w.classList.remove('is-in'); reflow(w); w.classList.add('is-in');
+    $('#gWater').textContent = by;
+  }
+  function pickFlower(e) {
+    var g = e.target.closest ? e.target.closest('.gf') : null;
+    if (!g) return;
+    var k = +g.getAttribute('data-k'), c = opened(), s = look();
+    if (k > c && !(k === s.k && !s.o)) {                  // 还没轮到它
+      var o = D.ymd(bloomOn(k));
+      g.classList.remove('is-shake'); reflow(g); g.classList.add('is-shake');
+      Sound.play('lock'); toast(o.m + ' 月 ' + o.d + ' 日开花');
+      return;
+    }
+    Sound.play('tap'); vibrate(6);
+    select(k);
+  }
+  function turn(step) { page = Math.max(0, page + step); Sound.play('flip'); render(1e9); }
+
+  pot.addEventListener('click', tap);
+  gArt.addEventListener('click', pickFlower);
+  gArt.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickFlower(e); } });
+  $('#gBack').addEventListener('click', function () { Sound.play('tap'); popLayer(); });
+  $('#gPrev').addEventListener('click', function () { turn(-1); });
+  $('#gNext').addEventListener('click', function () { turn(1); });
+
+  return {
+    init: function () {
+      $('#flCan').innerHTML = CAN;
+      if (live()) {
+        var n = today(), c = countAt(n);
+        if (st.last > n + 1) st.last = 0;                  // 手机日期往回调过
+        if (st.seen < 0 || sim) {                         // 第一次见到这盆花（或者在预览）：以前那几朵算他替她浇开的
+          st.seen = c > 0 && bloomOn(c) === n ? c - 1 : c; st.from = st.seen + 1; save();
+        }
+      }
+      paint();
+    },
+    paint: paint, prompt: prompt,
+    test: { bloomOn: bloomOn, countAt: countAt, tintOf: tintOf, look: look, state: function () { return JSON.parse(JSON.stringify(st)); } }
+  };
+})();
+window.__gift.flower = Garden.test;
+
 /* ================= 启动 ================= */
 function boot() {
   setVh();
@@ -2932,6 +3485,7 @@ function boot() {
   renderHome();
   Fest.set(home.fest);
   Weather.init();
+  Garden.init();
   var n = today(), seen = Store.get('introSeen', {}) || {};
   var first = !Store.get('visited', false);
   var replay = Q.has('replay') && Q.get('replay') !== '0';
