@@ -58,11 +58,17 @@ const CONFIG = {
     photoCaption: '乖乖和我',               // 拍立得下面的小字
   },
   // 给某一天单独写一封：键是那天的日期。没写的项目沿用上面默认的。
+  // 哪一天都可以写，不是纪念日也行：那天她一打开就会先播这封信。
+  // 每封信到了日子会自动收进信箱（首页右上角的信封），随时能翻出来重看；内容一样的只收一封。
+  // 那天她没打开、或者点了"跳过"，信会封着口在信箱里等她，布丁也会提醒。
   // 把下面两行开头的 // 去掉就能用，文字随便改：
   letters: {
     // '2027-02-24': { text: '亲爱的乖乖，\n四个月啦，\n还是好喜欢你', yes: '我也是', no: [] },
     // '2027-01-31': { text: '乖乖，\n我们 100 天啦', yes: '抱抱', no: [], photoCaption: '第 100 天' },
     // 某一封信想换照片，再加一项： photo: '图片地址，或 data:image/jpeg;base64,……'
+
+    // 最早那封（在一起 1 个月那天送给她的）单独留一份：以后改上面默认的信，信箱里这封也不会变
+    '2026-11-24': { text: '亲爱的乖乖，\n你有没有想我呀', yes: '想啦', no: ['才没有', '再想想嘛', '真的没有？', '好吧 想了'], photoCaption: '乖乖和我' },
 
     // 2026 年平安夜，刚好在一起两个月
     '2026-12-24': {
@@ -389,6 +395,7 @@ const CONFIG = {
     pet:         '咕噜咕噜 好舒服',                      // 用手指来回摸布丁
     pudding:     '戳这么多下\n请你吃布丁 不许再戳啦',      // 连点 10 下
     newNote:     '今天的小纸条到啦喵',
+    newMail:     '信箱里有封信还没拆喵\n点右上角的信封看看',
     anniversary: '纪念日快乐喵',
     birthday:    '生日快乐喵！看我的小帽子',                  // 她生日那天打开首页
     birthdayTap: ['生日快乐喵～', '帽子好看吗喵', '蛋糕分我一口嘛', '许了什么愿呀喵'],   // 生日那天点布丁
@@ -980,6 +987,50 @@ svg{display:block}
 .g-water svg{width:15px;height:15px;margin-right:5px;fill:#84aef4}
 .g-tip{color:var(--ink-faint);font-weight:500}
 
+/* ============ 5. 信箱 ============ */
+.icon-btn.has-mail::after{content:"";position:absolute;right:1px;top:1px;width:11px;height:11px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 2.5px #fffdf8}
+#btnLetter{position:relative}
+#btnLetter.has-mail svg{animation:mailNudge 4s ease-in-out 1s infinite}
+@keyframes mailNudge{0%,82%,100%{transform:rotate(0deg)}85%{transform:rotate(-14deg)}89%{transform:rotate(12deg)}93%{transform:rotate(-7deg)}97%{transform:rotate(3deg)}}
+#mailbox{display:flex;flex-direction:column;padding-top:calc(var(--sat) + 10px);transform:translateY(7%)}
+#mailbox.is-active{transform:none}
+.m-scene{flex:1 1 0;min-height:0;position:relative}
+.m-scene > *{position:absolute;bottom:-11px;z-index:2}
+.m-box{left:50%;width:calc(var(--mc)*.6585);height:calc(var(--mc)*.92);margin-left:calc(var(--mc)*-.9);overflow:visible}
+.mb-flag{transform-origin:81px 85px;transition:transform .6s var(--spring) .3s}
+.m-box.is-empty .mb-flag{transform:rotate(90deg)}
+.m-box.is-empty .mb-letter{display:none}
+.m-cat{left:50%;width:var(--mc);height:calc(var(--mc)*.964);margin-left:calc(var(--mc)*-.2);cursor:pointer}
+.cat .c-post{display:none}
+.cat.is-post .c-post{display:inline}
+.cat.is-post .c-flower{display:none}
+.m-drawer{flex:0 1 auto;position:relative;z-index:1;min-height:0;max-height:62%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:26px calc(var(--sar) + 18px) calc(var(--sab) + 12px) calc(var(--sal) + 18px);border-radius:30px 30px 0 0;background:var(--floor);box-shadow:0 -10px 30px rgba(49,34,110,.18)}
+.m-drawer::-webkit-scrollbar{display:none}
+/* 一封信：航空信封的花边，合照是邮票 */
+.mail{display:block;width:100%;max-width:372px;margin:0 auto 14px;padding:6px;border-radius:16px;text-align:left;background:repeating-linear-gradient(-45deg,#f6b2c7 0 9px,#fffdf8 9px 17px,#bcaaf0 17px 26px,#fffdf8 26px 34px);box-shadow:0 8px 18px rgba(67,50,127,.2);transform:rotate(var(--r,0deg));transition:transform .25s var(--spring)}
+.mail:active{transform:rotate(var(--r,0deg)) scale(.97)}
+.mail:focus-visible{outline-color:var(--lav-5)}
+.mail-in{position:relative;display:flex;align-items:stretch;min-height:100px;padding:13px 13px 12px 16px;border-radius:11px;background:var(--milk)}
+.mail-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.mail-t{font-size:17px;font-weight:800;color:var(--ink);letter-spacing:.04em;line-height:1.35}
+.mail-p{margin-top:3px;padding-right:10px;font-size:14px;font-weight:600;color:var(--ink-soft);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mail-d{margin-top:auto;padding-top:8px;font-size:12.5px;font-weight:600;color:var(--ink-faint);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.stamp{flex:none;align-self:center;display:block;position:relative;width:64px;height:72px;padding:5px;transform:rotate(3deg);background:radial-gradient(circle at 4px 4px,transparent 2.5px,#fff 2.9px) -4px -4px/8px 8px;filter:drop-shadow(0 1.5px 2px rgba(67,50,127,.34))}
+.mail.is-wide .stamp{width:88px;height:72px}
+.stamp img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--photo-pos,50% 30%);background:var(--lav-2)}
+.stamp svg{width:100%;height:100%;background:var(--lav-1)}
+.pmark{position:absolute;right:46px;bottom:5px;width:78px;height:38px;color:rgba(93,71,176,.62);transform:rotate(-13deg);pointer-events:none}
+.mail.is-wide .pmark{right:66px}
+@media (max-width:350px){.mail-d{font-size:11.5px;letter-spacing:0}.pmark{width:60px;height:29px;right:40px;bottom:4px}.mail.is-wide .stamp{width:80px;height:64px}.mail.is-wide .pmark{right:54px}}
+/* 还没拆的信：封着口，盖着火漆 */
+.mail.is-sealed{background:repeating-linear-gradient(-45deg,#f08aa6 0 9px,#fffdf8 9px 17px,#957fe0 17px 26px,#fffdf8 26px 34px);animation:mailGlow 2.4s ease-in-out infinite}
+@keyframes mailGlow{0%,100%{box-shadow:0 8px 18px rgba(67,50,127,.2)}50%{box-shadow:0 8px 26px rgba(240,138,166,.6)}}
+.mail.is-sealed .mail-in{background:linear-gradient(165deg,#fff6fa,#f1e9ff)}
+.mail.is-sealed .mail-p{color:#d0607f}
+.seal{flex:none;align-self:center;display:grid;place-items:center;width:62px;height:62px;margin-right:3px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#ffb3c6,#ee7f9d 62%,#dd6a8a);box-shadow:inset 0 0 0 4px rgba(255,255,255,.25),0 3px 7px rgba(180,70,105,.4);animation:sealBeat 1.6s ease-in-out infinite}
+.seal svg{width:28px;height:28px;fill:#fff}
+@keyframes sealBeat{0%,100%{transform:scale(1)}12%{transform:scale(1.09)}24%{transform:scale(1)}34%{transform:scale(1.05)}46%{transform:scale(1)}}
+
 /* 屏幕比较矮的手机：收紧一点 */
 @media (max-height:620px){
   .hero{margin-top:calc(var(--vh)*.8)}
@@ -1239,7 +1290,7 @@ svg{display:block}
     <div class="home-top">
       <p class="today" id="todayChip"></p>
       <button class="wx" id="wxChip" type="button" hidden aria-label="天气"><svg class="wx-ic" aria-hidden="true"><use id="wxIcon" href="#w-cloud"/></svg><span id="wxTemp"></span></button>
-      <button class="icon-btn" id="btnLetter" type="button" aria-label="再看一遍那封信"><svg><use href="#i-env"/></svg></button>
+      <button class="icon-btn" id="btnLetter" type="button" aria-label="信箱"><svg><use href="#i-env"/></svg></button>
     </div>
 
     <div class="hero">
@@ -1343,6 +1394,33 @@ svg{display:block}
       <p class="g-words" id="gWords" aria-live="polite"></p>
       <div class="g-foot"><span class="g-water"><svg aria-hidden="true"><use href="#i-drop"/></svg><span id="gWater"></span></span><span class="g-tip" id="gTip">点别的花也能看</span></div>
     </div>
+  </section>
+
+  <!-- ============ 5. 信箱 ============ -->
+  <section class="screen" id="mailbox" aria-label="信箱">
+    <div class="n-top">
+      <button class="icon-btn" id="mBack" type="button" aria-label="回到首页"><svg><use href="#i-back"/></svg></button>
+      <h2 class="n-title">信箱</h2>
+    </div>
+    <p class="g-meta" id="mMeta"></p>
+    <div class="m-scene" id="mScene" aria-hidden="true">
+      <svg class="m-box" id="mBox" viewBox="0 0 136 190" aria-hidden="true">
+        <ellipse cx="64" cy="183" rx="38" ry="5.5" fill="#5d47b0" opacity=".16"/>
+        <rect x="54" y="98" width="20" height="85" rx="5" fill="#e6bd8f" stroke="#6b5a8e" stroke-width="3"/>
+        <path d="M60 112v52M67 122v44" stroke="#c99257" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M42 108V60a31 31 0 0131-31h18a31 31 0 0131 31v48z" fill="#a08ae8" stroke="#6b5a8e" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M86 37c12 2 22 11 24 24" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="4.5" stroke-linecap="round"/>
+        <g class="mb-flag"><path d="M81 85V46" stroke="#6b5a8e" stroke-width="7.5" stroke-linecap="round"/><path d="M81 85V46" stroke="#fffdf8" stroke-width="2.6" stroke-linecap="round"/><path d="M82 42h20q3 0 3 3v10q0 3-3 3H82z" fill="#ef7f9e" stroke="#6b5a8e" stroke-width="2.8" stroke-linejoin="round"/></g>
+        <circle cx="81" cy="85" r="4.4" fill="#fffdf8" stroke="#6b5a8e" stroke-width="2.6"/>
+        <path d="M11 108V60a31 31 0 0162 0v48z" fill="#cbbcf7" stroke="#6b5a8e" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M19.5 100V60.5a22.5 22.5 0 0145 0V100z" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" stroke-linejoin="round"/>
+        <g class="mb-letter"><rect x="25" y="46" width="34" height="24" rx="3" fill="#fffdf8" stroke="#6b5a8e" stroke-width="2.4"/><path d="M27 48.5l15 10 15-10" fill="none" stroke="#6b5a8e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <rect x="22.5" y="66" width="39" height="8.5" rx="4.25" fill="#5d47b0" stroke="#6b5a8e" stroke-width="2.4"/>
+        <use href="#i-heart" x="34" y="79" width="16" height="16" fill="#f08aa6"/>
+      </svg>
+      <div class="m-cat" id="mCat"></div>
+    </div>
+    <div class="m-drawer" id="mDrawer"><div id="mList"></div></div>
   </section>
 
   <!-- 翻看以前的纸条 -->
@@ -1532,8 +1610,9 @@ function birthdayOn(n) {
   var o = D.ymd(n);
   return o.m === BDAY.m && o.d === BDAY.d;
 }
-function specialOn(n) { return !!milestoneOn(n) || birthdayOn(n); }
-/* 最近一个有信的日子（纪念日或生日，含今天）：平常日子"再看一遍那封信"看的就是它 */
+function letterOn(n) { return !!C.letters && Object.prototype.hasOwnProperty.call(C.letters, D.str(n)); }
+function specialOn(n) { return !!milestoneOn(n) || birthdayOn(n) || letterOn(n); }
+/* 最近一个有信的日子（纪念日、生日、单独写了信的日子，含今天） */
 function lastLetterSerial(n) {
   for (var s = n; s > START; s--) { if (specialOn(s)) return s; }
   return START;
@@ -1831,11 +1910,19 @@ window.addEventListener('popstate', function () {
   if (want > layers.length) { try { history.replaceState({ d: layers.length }, ''); } catch (e) {} }
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') popLayer(); });
+/* 一口气回到首页（从信箱里拆完信，按"这就去浇水"这种） */
+function popAll() {
+  var n = layers.length, via = false;
+  if (!n) return;
+  try { via = !!(history.state && history.state.d === n); } catch (e) {}
+  while (layers.length) layers.pop()();
+  if (via) { try { history.go(-n); } catch (e) {} }
+}
 
 /* ================= 界面切换 ================= */
 var current = null;
 function show(name) {
-  ['intro', 'home', 'notes', 'garden'].forEach(function (n) { $('#' + n).classList.toggle('is-active', n === name); });
+  ['intro', 'home', 'notes', 'garden', 'mailbox'].forEach(function (n) { $('#' + n).classList.toggle('is-active', n === name); });
   current = name;
   app.classList.toggle('in-intro', name === 'intro');
   if (Fest) Fest.sync();
@@ -1903,6 +1990,11 @@ function catSVG(id) {
         '<ellipse cx="91" cy="191" rx="14" ry="9.5" fill="#fffaf0" stroke="' + L + '" stroke-width="3"/>' +
         '<ellipse cx="129" cy="191" rx="14" ry="9.5" fill="#fffaf0" stroke="' + L + '" stroke-width="3"/>' +
       '</g>' +
+      '<g class="c-post">' +                                    // 信箱里的邮差布丁：斜挎的小邮包（画在头的后面）
+        '<path d="M79 133C94 151 120 165 147 173" fill="none" stroke="' + L + '" stroke-width="9.6" stroke-linecap="round"/><path d="M79 133C94 151 120 165 147 173" fill="none" stroke="#e58aa8" stroke-width="4.8" stroke-linecap="round"/>' +
+        '<g transform="translate(147 176)"><g transform="rotate(-9)"><rect x="-13" y="-27" width="27" height="20" rx="3" fill="#fffdf8" stroke="' + L + '" stroke-width="2.4"/><path d="M-11.5-25L.5-16 12.5-25" fill="none" stroke="' + L + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>' +
+          '<rect x="-21" y="-12" width="42" height="33" rx="8" fill="#f4a3bd" stroke="' + L + '" stroke-width="3"/><path d="M-21-4Q-21-12-13-12H13Q21-12 21-4V1Q0 15-21 1Z" fill="#f9c6d4" stroke="' + L + '" stroke-width="2.6" stroke-linejoin="round"/><use href="#i-heart" x="-6" y="2.5" width="12" height="12" fill="#e8708f"/></g>' +
+      '</g>' +
       '<g class="c-head">' +
         '<g class="c-ear c-ear-l"><path d="M60 72L57 31q0-8 7-4l36 20z" fill="' + K + '" stroke="' + L + '" stroke-width="3" stroke-linejoin="round"/><path d="M67 61L65.5 41 85 51.5z" fill="#f7b6c8"/></g>' +
         '<g class="c-ear c-ear-r"><path d="M160 72l3-41q0-8-7-4l-36 20z" fill="' + K + '" stroke="' + L + '" stroke-width="3" stroke-linejoin="round"/><path d="M153 61l1.5-20L135 51.5z" fill="#f7b6c8"/></g>' +
@@ -1918,6 +2010,13 @@ function catSVG(id) {
           '<g clip-path="url(#' + id + '-hat)" fill="#fffaf0"><circle cx="-8" cy="-5" r="2.8"/><circle cx="7" cy="-11" r="2.6"/><circle cx="-2" cy="-21" r="2.4"/><circle cx="11" cy="-2" r="2.3"/><circle cx="1.5" cy="-30" r="1.9"/><circle cx="-13" cy="-1" r="2"/></g>' +
           '<path d="' + hat + '" fill="none" stroke="' + L + '" stroke-width="3" stroke-linejoin="round"/>' +
           '<circle cx="0" cy="-37.5" r="6" fill="#f4a3bd" stroke="' + L + '" stroke-width="2.6"/>' +
+        '</g>' +
+        '<g class="c-post" transform="translate(109 45) rotate(-7)">' +   // 邮差帽
+          '<path d="M-27-3C-31-22-17-31 0-31S31-22 27-3Z" fill="#957fe0" stroke="' + L + '" stroke-width="3" stroke-linejoin="round"/>' +
+          '<path d="M-18-20C-13-25-7-26.5-1-26.5" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="4" stroke-linecap="round"/>' +
+          '<path d="M-28-8H28V1Q0 7-28 1Z" fill="#6f58c6" stroke="' + L + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+          '<path d="M-23 1.5Q0 7 23 1.5Q26 12 0 13T-23 1.5Z" fill="#54409f" stroke="' + L + '" stroke-width="2.8" stroke-linejoin="round"/>' +
+          '<circle cx="0" cy="-13" r="8.2" fill="#fffdf8" stroke="' + L + '" stroke-width="2.4"/><use href="#i-heart" x="-5.2" y="-18" width="10.4" height="10.4" fill="#f08aa6"/>' +
         '</g>' +
         '<g class="c-santa" transform="translate(108 47) rotate(-8)">' +
           '<path d="M-27 1C-26-24-9-40 12-39C29-38 38-28 40-14C34-17 29-16 26-10L24 1Z" fill="#e8707f" stroke="' + L + '" stroke-width="3" stroke-linejoin="round"/>' +
@@ -2111,6 +2210,7 @@ function renderHome() {
   $('#catWrap').classList.toggle('has-hat', bd || santa);
   if (Weather) Weather.paint();                                 // 天气：右上角温度、天上下雨下雪、冷了围围巾
   if (Garden) Garden.paint();                                   // 养的那盆花
+  if (Mail) Mail.paint();                                       // 右上角的信封：有没有没拆的信
 }
 
 function renderCount(n) {
@@ -2196,6 +2296,7 @@ function enterHome(fresh) {
   home.wxMild = normal;                                          // "有点凉""天气真好"这种，平常日子才说
   home.wxDone = false;
   home.flDone = false;                                           // 这次有没有提醒过浇花
+  home.mailDone = false;                                         // 这次有没有提醒过拆信
   if (catState.sleeping) say(C.cat.sleep, false);
   else if (home.birthday) say(C.cat.birthday || C.cat.anniversary, false);
   else if (home.fest && home.fest.cat) say(home.fest.cat, false);
@@ -2219,7 +2320,7 @@ function enterHome(fresh) {
   }
 }
 
-/* 进首页之后，布丁隔一会儿再说一句：先说还没说过的天气，再提醒开花、拆纸条、浇花（一次只提醒一样） */
+/* 进首页之后，布丁隔一会儿再说一句：先说还没说过的天气，再提醒拆信、开花、拆纸条、浇花（一次只提醒一样） */
 function followUp() {
   home.bubbleTimer = 0;
   if (current !== 'home' || catState.sleeping) return;
@@ -2227,6 +2328,7 @@ function followUp() {
     var w = Weather.next(Clock.now().getHours(), home.wxMild);
     if (w) { home.wxDone = true; say(w); home.bubbleTimer = setTimeout(followUp, 4200); return; }
   }
+  if (!home.mailDone && C.cat.newMail && Mail.unread()) { home.mailDone = true; home.notePrompt = false; say(C.cat.newMail); return; }
   var fl = home.flDone ? '' : Garden.prompt(home.wxMild, home.notePrompt);
   if (fl) { home.flDone = true; home.notePrompt = false; say(fl); return; }
   if (home.notePrompt) {
@@ -2585,6 +2687,8 @@ function playIntro(ctx) {
   btnNo.hidden = !noList.length;
   btnNo.textContent = noList[0] || '';
   btnYes.style.setProperty('--grow', 1);
+  $('#btnSkip').textContent = ctx.mail ? '返回' : '跳过';          // 从信箱里打开的：返回信箱
+  if (ctx.flat) { $('#btnYesText').textContent = '放回信箱'; btnNo.hidden = false; btnNo.textContent = '再拆一次'; }
 
   envEl.classList.remove('is-open');
   envZone.classList.remove('is-gone', 'is-opened');
@@ -2596,12 +2700,34 @@ function playIntro(ctx) {
   show('intro');
   reflow(introEl);
   introEl.classList.add('run');
+  if (ctx.flat) layFlat();
 }
-function markIntroSeen() {
+/* 从信箱里翻出来重看：信已经拆过了，直接摊开，不用等打字 */
+function layFlat() {
+  intro.opened = true; intro.typed = true;
+  $('#introPetals').classList.add('is-off');
+  envZone.classList.add('is-opened', 'is-gone');
+  $$('.is-wait', letterText).forEach(function (s) { s.classList.remove('is-wait'); });
+  letterZone.classList.add('is-show');
+  letterSign.classList.add('is-in');
+  syncFade();
+  later(function () { letterBtns.classList.add('is-ready'); }, 700);
+  later(function () { polaroid.classList.add('is-in'); }, 1300);
+}
+function markIntroSeen(skipped) {
   Store.set('visited', true);
-  var seen = Store.get('introSeen', {}) || {};
-  seen[D.str(today())] = 1;
+  if (intro.ctx && intro.ctx.mail) { if (!skipped) Mail.mark(intro.ctx.mail); return; }
+  var seen = Store.get('introSeen', {}) || {}, k = D.str(today());
+  if (seen[k] !== 1) seen[k] = skipped ? 2 : 1;                   // 2：点了跳过、没拆开，信箱里会留着封口
   Store.set('introSeen', seen);
+}
+/* 停下开场；过一会儿再收拾，这期间又打开一封的话就不收拾 */
+function stopIntro() {
+  var me = intro;
+  intro.playing = false;
+  if (intro.typer) intro.typer.finish();
+  intro.timers.forEach(clearTimeout);
+  setTimeout(function () { if (intro === me) { introEl.classList.remove('run'); $('#introPetals').innerHTML = ''; } }, 800);
 }
 function openLetter() {
   if (intro.opened || !intro.playing) return;
@@ -2627,13 +2753,12 @@ function letterDone() {
 }
 function finishIntro(fancy) {
   if (!intro.playing) return;
-  intro.playing = false;
-  intro.timers.forEach(clearTimeout);
-  if (intro.typer) intro.typer.finish();
-  markIntroSeen();
+  if (intro.ctx.mail && (intro.ctx.flat || !fancy)) { Sound.play('tap'); popLayer(); return; }   // 放回信箱 / 返回
+  stopIntro();
+  markIntroSeen(!intro.opened);
   if (fancy) { Sound.play('pop'); burst(btnYes, { n: 16, spread: 140, arc: 3, size: 20 }); }
+  popAll();
   enterHome(true);
-  setTimeout(function () { introEl.classList.remove('run'); $('#introPetals').innerHTML = ''; }, 800);
 }
 envEl.addEventListener('click', openLetter);
 $('#letter').addEventListener('click', function (e) {
@@ -2642,6 +2767,7 @@ $('#letter').addEventListener('click', function (e) {
 });
 btnYes.addEventListener('click', function () { finishIntro(true); });
 btnNo.addEventListener('click', function () {
+  if (intro.ctx && intro.ctx.flat) { Sound.play('tap'); Mail.again(); return; }       // 再拆一次
   var list = (intro.ctx && intro.ctx.letter.no) || [];
   intro.noIdx++;
   if (intro.noIdx >= list.length) { finishIntro(true); return; }
@@ -2652,7 +2778,6 @@ btnNo.addEventListener('click', function () {
   btnYes.style.setProperty('--grow', intro.grow);
 });
 $('#btnSkip').addEventListener('click', function () { finishIntro(false); });
-$('#btnLetter').addEventListener('click', function () { Sound.play('tap'); playIntro(introContext(today())); });
 
 /* 点拍立得：放大看整张合照 */
 var photoBox = $('#photoBox');
@@ -3494,6 +3619,137 @@ var Garden = (function () {
 })();
 window.__gift.flower = Garden.test;
 
+/* ================= 信箱 =================
+   到了日子的信都收在这里：每个有信的日子一封，内容一样的只收最早那封。
+   没拆过的（那天没来，或者点了"跳过"）留着封口，拆的时候照样有开场；拆过的点开直接看。 */
+var Mail = (function () {
+  var btn = $('#btnLetter'), listEl = $('#mList'), scene = $('#mScene'), box = $('#mBox'), list = [];
+  $('#mCat').innerHTML = catSVG('mailcat');
+  var pal = $('#mailcat'); pal.classList.add('is-post');
+
+  function keyOf(L) { return String(L.text || '') + '|' + String(L.photo || ''); }
+  function load() {                                       // 到今天为止收到的信，最早的在前
+    var n = today(), by = {}, out = [], read = {}, seen = Store.get('introSeen', {}) || {}, mail = Store.get('mail', {}) || {}, s, L, k;
+    if (n < START) return out;
+    function add(s) {
+      L = letterFor(s); k = keyOf(L);
+      if (by[k]) by[k].days.push(s);
+      else out.push(by[k] = { s: s, key: k, L: L, days: [s], open: false });
+    }
+    for (s = START; s <= n; s++) { if (specialOn(s)) add(s); }
+    if (!out.length) add(START);                          // 还没到第一个纪念日：先放默认那封
+    Object.keys(seen).forEach(function (d) {              // 开场里拆过的：那天看的是当时最近的一封
+      var x = D.parse(d);
+      if (x != null && x <= n && seen[d] === 1) read[keyOf(letterFor(lastLetterSerial(x)))] = true;
+    });
+    out.forEach(function (e) { e.open = !!read[e.key] || e.days.some(function (d) { return !!mail[D.str(d)]; }); });
+    return out;
+  }
+  function unread() { return load().filter(function (e) { return !e.open; }).length; }
+  function mark(s) {
+    var m = Store.get('mail', {});
+    if (!m || typeof m !== 'object' || Array.isArray(m)) m = {};
+    m[D.str(s)] = 1; Store.set('mail', m);
+  }
+
+  function dateText(s) { var o = D.ymd(s); return o.y + ' 年 ' + o.m + ' 月 ' + o.d + ' 日'; }
+  function title(s) {
+    if (birthdayOn(s)) return C.herName + '的生日';
+    var ms = milestoneOn(s);
+    return ms ? '在一起 ' + ms.label : '在一起第 ' + dayCount(s) + ' 天';
+  }
+  function preview(L) {                                   // 信的第一句（跳过"亲爱的乖乖，"这种称呼）
+    var a = String(L.text || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+    return ((a.length > 1 && /[，,：:]$/.test(a[0]) ? a[1] : a[0]) || '').replace(/[，,：:]$/, '');
+  }
+  function postmark(o) {                                  // 邮戳：那天的日期
+    return '<svg class="pmark" viewBox="0 0 98 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="16.5" stroke-width="1.2"/>' +
+      '<path d="M49 13q6-5 12 0t12 0 12 0 9-3M50 21q6-5 12 0t12 0 12 0 9-3M50 29q6-5 12 0t12 0 12 0 9-3M49 37q6-5 12 0t12 0 12 0 9-3"/></g><text x="24" y="28" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing="-.2" fill="currentColor">' + o.m + '.' + o.d + '</text></svg>';
+  }
+  function lily(st) { st.classList.add('is-empty'); st.innerHTML = '<svg viewBox="0 0 100 100"><use href="#lily"/></svg>'; }   // 没有照片的信：贴一张百合邮票
+
+  function render() {
+    list = load();
+    var un = list.filter(function (e) { return !e.open; }).length;
+    listEl.innerHTML = '';
+    list.slice().reverse().forEach(function (e, i) {      // 最新的在最上面
+      var el = document.createElement('button'), t = title(e.s), d = dateText(e.s);
+      el.type = 'button'; el.className = 'mail' + (e.open ? '' : ' is-sealed');
+      el.setAttribute('data-s', e.s); el.setAttribute('aria-label', t + '的信，' + d + (e.open ? '' : '，还没拆'));
+      el.style.setProperty('--r', [-0.7, 0.6, -0.4, 0.8][i % 4] + 'deg');
+      el.innerHTML = '<span class="mail-in"><span class="mail-main"><span class="mail-t"></span><span class="mail-p"></span><span class="mail-d"></span></span>' +
+        (e.open ? '<span class="stamp"><img alt="" draggable="false"></span>' + postmark(D.ymd(e.s)) : '<span class="seal"><svg aria-hidden="true"><use href="#i-heart"/></svg></span>') + '</span>';
+      $('.mail-t', el).textContent = t;
+      $('.mail-p', el).textContent = e.open ? preview(e.L) : '还没拆，点一下打开';
+      $('.mail-d', el).textContent = d;
+      listEl.appendChild(el);
+      if (!e.open) return;
+      var st = $('.stamp', el), im = $('img', st), src = photoSrc(e.L);
+      if (!src) { lily(st); return; }
+      im.addEventListener('load', function () { if (im.naturalWidth > im.naturalHeight * 1.15) el.classList.add('is-wide'); });
+      im.addEventListener('error', function () { lily(st); });
+      if (e.L.photoPosition) im.style.objectPosition = e.L.photoPosition;
+      im.setAttribute('src', src);
+    });
+    $('#mMeta').textContent = un ? '有 ' + un + ' 封信还没拆' : '收到 ' + list.length + ' 封信，下一封还在路上';
+    box.classList.toggle('is-empty', !un);                // 有没拆的信：小旗子竖起来，信从投信口露出来
+    pal.classList.toggle('is-sleep', catState.sleeping);
+  }
+  function fit() {                                        // 信少的时候布丁和邮筒大一点，信多了就缩小
+    var h = scene.clientHeight, w = scene.clientWidth;
+    if (h) scene.style.setProperty('--mc', Math.round(clamp((h - 4) / 0.93, 84, Math.min(w * 0.5, 216))) + 'px');
+  }
+  function paint() {                                      // 首页右上角的信封：有没拆的信就点个小红点
+    var u = unread();
+    btn.classList.toggle('has-mail', u > 0);
+    btn.setAttribute('aria-label', u ? '信箱，有 ' + u + ' 封信还没拆' : '信箱');
+  }
+
+  function open() {
+    if (current !== 'home') return;
+    clearTimeout(home.bubbleTimer); home.bubbleTimer = 0; home.mailDone = true;
+    Sound.play('tap');
+    render(); show('mailbox'); fit();
+    $('#mDrawer').scrollTop = 0;
+    pushLayer(function () {
+      show('home'); fitHome(); paint();
+      var info = noteInfo();
+      home.notePrompt = home.wxMild && info.hasToday && !isRead(info.idx);
+      clearTimeout(home.bubbleTimer); home.bubbleTimer = catState.sleeping ? 0 : setTimeout(followUp, 900);
+    });
+  }
+  function context(s, flat) {
+    var c = introContext(s);
+    if (s !== today()) c.small = dateText(s);             // 以前的信：上面写那天的日期，不写"今天是"
+    c.mail = s; c.flat = !!flat;
+    return c;
+  }
+  listEl.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.mail') : null;
+    if (!b || current !== 'mailbox') return;
+    var s = +b.getAttribute('data-s'), it = list.filter(function (x) { return x.s === s; })[0];
+    if (!it) return;
+    Sound.play(it.open ? 'rustle' : 'tap'); vibrate(8);
+    playIntro(context(it.s, it.open));
+    pushLayer(function () { stopIntro(); render(); show('mailbox'); fit(); });
+  });
+  btn.addEventListener('click', open);
+  $('#mBack').addEventListener('click', function () { Sound.play('tap'); popLayer(); });
+  $('#mCat').addEventListener('click', function () {
+    if (catState.sleeping) return;
+    Sound.play('meow'); vibrate(8);
+    pal.classList.add('is-happy'); pal.classList.remove('is-jump'); reflow(pal); pal.classList.add('is-jump');
+    setTimeout(function () { pal.classList.remove('is-happy'); }, 1400);
+  });
+
+  return {
+    paint: paint, unread: unread, mark: mark, fit: fit,
+    again: function () { playIntro(context(intro.ctx.mail, false)); },                // 再拆一次：从信封飞过来开始
+    list: function () { return load().map(function (e) { return { date: D.str(e.s), title: title(e.s), open: e.open, preview: preview(e.L) }; }); }
+  };
+})();
+window.__gift.mail = Mail.list;
+
 /* ================= 启动 ================= */
 function boot() {
   setVh();
@@ -3519,7 +3775,7 @@ function boot() {
   window.addEventListener('resize', function () {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
-      setVh(); fitHome();
+      setVh(); fitHome(); Mail.fit();
       if (viewer.classList.contains('is-open') && view.cur >= 0) vTrack.scrollLeft = view.cur * vTrack.clientWidth;
     }, 120);
   });
